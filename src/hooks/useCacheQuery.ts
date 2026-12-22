@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Cache, CacheEventType, normalizeKeyValue } from '@fjell/cache';
 import { AllOperationResult, ComKey, Item, ItemQuery, LocKeyArray, PriKey } from '@fjell/types';
-import { useCacheSubscription } from './useCacheSubscription';
-import { createStableHash, deepEqual } from '../utils';
-import LibLogger from '../logger';
+import { useCacheSubscription } from './useCacheSubscription.js';
+import { createStableHash, deepEqual } from '../utils.js';
+import LibLogger from '../logger.js';
 
 const logger = LibLogger.get('useCacheQuery');
 

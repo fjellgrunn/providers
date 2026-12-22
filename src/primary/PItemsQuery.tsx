@@ -1,13 +1,13 @@
 
 import { AllOptions, Item, ItemQuery, PaginationMetadata } from "@fjell/types";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { usePItemAdapter } from "./PItemAdapter";
+import { usePItemAdapter } from "./PItemAdapter.js";
 
-import LibLogger from '../logger';
-import * as PItemAdapter from "./PItemAdapter";
-import * as PItems from "./PItems";
-import { PItemsProvider } from "./PItemsProvider";
-import { createStableHash } from '../utils';
+import LibLogger from '../logger.js';
+import * as PItemAdapter from "./PItemAdapter.js";
+import * as PItems from "./PItems.js";
+import { PItemsProvider } from "./PItemsProvider.js";
+import { createStableHash } from '../utils.js';
 
 const logger = LibLogger.get('PItemsQuery');
 

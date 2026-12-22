@@ -1,14 +1,14 @@
 
-import LibLogger from "../logger";
+import LibLogger from "../logger.js";
 import { Item, ItemQuery, PriKey } from "@fjell/types";
 import { abbrevQuery } from "@fjell/core";
 import React, { useEffect, useMemo } from "react";
-import { usePItemAdapter } from "./PItemAdapter";
-import { createStableHash } from '../utils';
-import { PItemLoad } from "./PItemLoad";
-import * as PItemAdapter from "./PItemAdapter";
-import * as PItem from "./PItem";
-import { useAsyncError } from "../useAsyncError";
+import { usePItemAdapter } from "./PItemAdapter.js";
+import { createStableHash } from '../utils.js';
+import { PItemLoad } from "./PItemLoad.js";
+import * as PItemAdapter from "./PItemAdapter.js";
+import * as PItem from "./PItem.js";
+import { useAsyncError } from "../useAsyncError.js";
 
 const logger = LibLogger.get('PItemQuery');
 

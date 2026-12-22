@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { defaultErrorTransformer, ErrorTransformer, UserError } from '../utils/errorTransform';
+import { defaultErrorTransformer, ErrorTransformer, UserError } from '../utils/errorTransform.js';
 
 export interface UseProviderOperationOptions {
   onSuccess?: (result: any) => void;

@@ -1,11 +1,11 @@
 import { AllItemTypeArrays, ComKey, Item, LocKeyArray, PaginationMetadata, PriKey } from "@fjell/types";
 import React, { createElement, useCallback, useEffect, useMemo } from "react";
-import { usePItemAdapter } from "./PItemAdapter";
+import { usePItemAdapter } from "./PItemAdapter.js";
 
-import LibLogger from '../logger';
-import { createStableHash } from '../utils';
-import * as PItemAdapter from "./PItemAdapter";
-import * as PItems from "./PItems";
+import LibLogger from '../logger.js';
+import { createStableHash } from '../utils.js';
+import * as PItemAdapter from "./PItemAdapter.js";
+import * as PItems from "./PItems.js";
 
 export const PItemsProvider = <V extends Item<S>, S extends string>(
   {

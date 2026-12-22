@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Cache, CacheEventType, normalizeKeyValue } from '@fjell/cache';
 import { ComKey, Item, PriKey } from '@fjell/types';
-import { useCacheSubscription } from './useCacheSubscription';
-import { createStableHash } from '../utils';
+import { useCacheSubscription } from './useCacheSubscription.js';
+import { createStableHash } from '../utils.js';
 
 /**
  * React hook for subscribing to a specific cache item

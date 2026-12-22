@@ -1,7 +1,7 @@
 /* eslint-disable no-undefined */
 import { useContext, useEffect, useMemo, useState } from "react";
-import { FacetParams } from "./types";
-import { createStableHash } from "./utils";
+import { FacetParams } from "./types.js";
+import { createStableHash } from "./utils.js";
 import { LocKeyArray } from "@fjell/types";
 
 export type FacetMethod<

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Cache } from '@fjell/cache';
 import { Item } from '@fjell/types';
 import { CacheEventListener, CacheSubscription, CacheSubscriptionOptions } from '@fjell/cache';
-import { createStableHash } from '../utils';
+import { createStableHash } from '../utils.js';
 
 /**
  * React hook for subscribing to cache events

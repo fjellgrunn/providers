@@ -1,12 +1,12 @@
 import { Item, ItemQuery } from "@fjell/types";
 import React, { useCallback, useEffect, useMemo } from "react";
-import * as AItem from "../AItem";
-import { useCItemAdapter } from "./CItemAdapter";
-import { createStableHash } from '../utils';
+import * as AItem from "../AItem.js";
+import { useCItemAdapter } from "./CItemAdapter.js";
+import { createStableHash } from '../utils.js';
 
-import * as CItemAdapter from "./CItemAdapter";
-import * as CItems from "./CItems";
-import { CItemsProvider } from "./CItemsProvider";
+import * as CItemAdapter from "./CItemAdapter.js";
+import * as CItems from "./CItems.js";
+import { CItemsProvider } from "./CItemsProvider.js";
 
 export const CItemsFind = <
   V extends Item<S, L1, L2, L3, L4, L5>,

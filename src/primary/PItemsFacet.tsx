@@ -1,11 +1,11 @@
 
 import { Item } from "@fjell/types";
 import React, { useEffect, useMemo } from "react";
-import { usePItemAdapter } from "./PItemAdapter";
-import { createStableHash } from '../utils';
-import * as PItemAdapter from "./PItemAdapter";
-import * as PItems from "./PItems";
-import { PItemsProvider } from "./PItemsProvider";
+import { usePItemAdapter } from "./PItemAdapter.js";
+import { createStableHash } from '../utils.js';
+import * as PItemAdapter from "./PItemAdapter.js";
+import * as PItems from "./PItems.js";
+import { PItemsProvider } from "./PItemsProvider.js";
 
 export const PItemsFacet = <V extends Item<S>, S extends string>(
   {

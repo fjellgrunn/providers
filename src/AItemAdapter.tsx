@@ -17,9 +17,9 @@ import {
   PriKey,
 } from "@fjell/types";
 import React from "react";
-import * as AItem from "./AItem";
-import * as AItems from "./AItems";
-import * as Faceted from "./Faceted";
+import * as AItem from "./AItem.js";
+import * as AItems from "./AItems.js";
+import * as Faceted from "./Faceted.js";
 
 /**
  * Provider-specific cache methods (not in core Operations interface).

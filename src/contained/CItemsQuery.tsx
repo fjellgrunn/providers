@@ -2,14 +2,14 @@
 import { AllOptions, Item, ItemQuery, PaginationMetadata } from "@fjell/types";
 import { abbrevLKA, abbrevQuery } from "@fjell/core";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useCItemAdapter } from "./CItemAdapter";
+import { useCItemAdapter } from "./CItemAdapter.js";
 
-import LibLogger from "../logger";
-import { createStableHash } from '../utils';
-import * as AItem from "../AItem";
-import * as CItemAdapter from "./CItemAdapter";
-import * as CItems from "./CItems";
-import { CItemsProvider } from "./CItemsProvider";
+import LibLogger from "../logger.js";
+import { createStableHash } from '../utils.js';
+import * as AItem from "../AItem.js";
+import * as CItemAdapter from "./CItemAdapter.js";
+import * as CItems from "./CItems.js";
+import { CItemsProvider } from "./CItemsProvider.js";
 
 const logger = LibLogger.get('CItemsQuery');
 

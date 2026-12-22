@@ -4,13 +4,13 @@ import { abbrevIK } from "@fjell/core";
 import React, { createElement, useCallback, useEffect, useMemo } from "react";
 
 import { AggregateConfig, Cache, createAggregator } from "@fjell/cache";
-import { FacetParams } from "src/types";
-import * as AItem from "../AItem";
-import * as AItemAdapter from "../AItemAdapter";
-import * as AItems from "../AItems";
-import * as Faceted from "../Faceted";
-import LibLogger from '../logger';
-import { isPromise } from '../utils';
+import { FacetParams } from "../types.js";
+import * as AItem from "../AItem.js";
+import * as AItemAdapter from "../AItemAdapter.js";
+import * as AItems from "../AItems.js";
+import * as Faceted from "../Faceted.js";
+import LibLogger from '../logger.js';
+import { isPromise } from '../utils.js';
 
 const logger = LibLogger.get('PItemAdapter');
 

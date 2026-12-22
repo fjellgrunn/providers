@@ -1,14 +1,14 @@
 /* eslint-disable indent */
 /* eslint-disable no-undefined */
-import LibLogger from "../logger";
+import LibLogger from "../logger.js";
 import { AggregateConfig, Cache, createAggregator } from "@fjell/cache";
 import { AllOperationResult, AllOptions, ComKey, CreateOptions, FindOperationResult, FindOptions, Item, ItemQuery, LocKey, LocKeyArray, OperationParams, PriKey } from "@fjell/types";
 import { abbrevIK, abbrevLKA, abbrevQuery } from "@fjell/core";
 import * as React from "react";
-import * as AItem from "../AItem";
-import * as AItemAdapter from "../AItemAdapter";
-import * as AItems from "../AItems";
-import * as Faceted from "../Faceted";
+import * as AItem from "../AItem.js";
+import * as AItemAdapter from "../AItemAdapter.js";
+import * as AItems from "../AItems.js";
+import * as Faceted from "../Faceted.js";
 
 const logger = LibLogger.get('CItemAdapter');
 

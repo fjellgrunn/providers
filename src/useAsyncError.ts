@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { defaultErrorTransformer, UserError } from './utils/errorTransform';
+import { defaultErrorTransformer, UserError } from './utils/errorTransform.js';
 
 /**
  * Custom hook for handling async errors in React components.
