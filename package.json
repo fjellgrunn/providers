@@ -1,7 +1,7 @@
 {
   "name": "@fjell/providers",
   "description": "Providers for Fjell",
-  "version": "4.5.93",
+  "version": "5.0.0",
   "license": "Apache-2.0",
   "keywords": [
     "react-providers",
@@ -31,11 +31,11 @@
     "docs:test": "cd docs && npm run test"
   },
   "dependencies": {
-    "@fjell/cache": "^4.7.67",
-    "@fjell/client-api": "^4.4.74",
-    "@fjell/core": "^4.4.80",
-    "@fjell/logging": "^4.4.73",
-    "@fjell/types": "^4.4.10",
+    "@fjell/cache": "5.0.0",
+    "@fjell/client-api": "5.0.0",
+    "@fjell/core": "5.0.0",
+    "@fjell/logging": "5.0.0",
+    "@fjell/types": "5.0.0",
     "react-error-boundary": "^6.1.2"
   },
   "peerDependencies": {
