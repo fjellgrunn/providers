@@ -22,10 +22,15 @@ jobs:
         run: |
           archive=$(npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP")
           consumer=$(mktemp -d "$RUNNER_TEMP/fjell-consumer.XXXXXXXX")
-          cp tests/packed-consumer/smoke.mjs "$consumer/"
+          cp tests/packed-consumer/{smoke.mjs,smoke-v5.mjs,shutdown-v5.test.mjs,retain-interval.mjs} "$consumer/"
           cd "$consumer"
           npm init -y >/dev/null
-          npm install --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/$archive"
+          npm install --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/$archive" @fjell/registry@5.0.0
           timeout 15s node smoke.mjs | tee output.log
           grep -Fx PACKED_SMOKE_COMPLETE output.log
+          node --test shutdown-v5.test.mjs
+          if NODE_OPTIONS="--import=$consumer/retain-interval.mjs" node --test shutdown-v5.test.mjs >negative.log 2>&1; then
+            echo "timer negative control unexpectedly passed" >&2; exit 1
+          fi
+          grep -F ETIMEDOUT negative.log
           npm audit --omit=dev --audit-level=info
