@@ -1,6 +1,6 @@
 /* eslint-disable no-undefined */
 import * as React from "react";
-import * as AItems from "../AItems";
+import * as AItems from "../AItems.js";
 import { Item } from "@fjell/types";
 
 export type ContextType<

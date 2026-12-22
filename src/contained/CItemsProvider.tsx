@@ -1,12 +1,12 @@
-import * as AItem from "../AItem";
+import * as AItem from "../AItem.js";
 import { ComKey, Item, LocKeyArray, PaginationMetadata, PriKey } from "@fjell/types";
 import { abbrevIK, abbrevLKA } from "@fjell/core";
 import React, { createElement, useCallback, useEffect, useMemo } from "react";
-import { useCItemAdapter } from "./CItemAdapter";
+import { useCItemAdapter } from "./CItemAdapter.js";
 
-import LibLogger from "../logger";
-import * as CItemAdapter from "./CItemAdapter";
-import * as CItems from "./CItems";
+import LibLogger from "../logger.js";
+import * as CItemAdapter from "./CItemAdapter.js";
+import * as CItems from "./CItems.js";
 
 const logger = LibLogger.get('CItemsProvider');
 

@@ -7,7 +7,7 @@ import {
   OperationParams,
   PriKey
 } from "@fjell/types";
-import * as Faceted from "./Faceted";
+import * as Faceted from "./Faceted.js";
 import * as React from "react";
 
 // Re-export core types

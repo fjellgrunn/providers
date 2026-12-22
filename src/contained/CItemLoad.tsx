@@ -1,14 +1,14 @@
 /* eslint-disable no-undefined */
-import * as AItem from "../AItem";
-import LibLogger from "../logger";
+import * as AItem from "../AItem.js";
+import LibLogger from "../logger.js";
 import { ComKey, Item, LocKey, LocKeyArray, OperationParams, PriKey } from "@fjell/types";
 import { abbrevIK, ikToLKA, isComKey, isValidComKey } from "@fjell/core";
 import React, { createElement, useCallback, useEffect, useMemo } from "react";
-import { useCItemAdapter } from "./CItemAdapter";
-import * as CItemAdapter from "./CItemAdapter";
-import * as CItem from "./CItem";
-import * as Faceted from "../Faceted";
-import { useAsyncError } from "../useAsyncError";
+import { useCItemAdapter } from "./CItemAdapter.js";
+import * as CItemAdapter from "./CItemAdapter.js";
+import * as CItem from "./CItem.js";
+import * as Faceted from "../Faceted.js";
+import { useAsyncError } from "../useAsyncError.js";
 
 // TODO: ALign the null iks and debugging statement changes made on 9/12 in PItemProvider with this.
 const logger = LibLogger.get('CItemLoad');

@@ -1,7 +1,7 @@
 /* eslint-disable no-undefined */
 import { Item } from "@fjell/types";
 import * as React from "react";
-import * as AItem from "../AItem";
+import * as AItem from "../AItem.js";
 
 export interface ContextType<
   V extends Item<S>,

@@ -13,8 +13,8 @@ import {
   PaginationMetadata
 } from "@fjell/types";
 import * as React from "react";
-import * as AItemAdapter from "./AItemAdapter";
-import * as Faceted from "./Faceted";
+import * as AItemAdapter from "./AItemAdapter.js";
+import * as Faceted from "./Faceted.js";
 
 // Re-export core types
 export type { OperationParams, AffectedKeys };

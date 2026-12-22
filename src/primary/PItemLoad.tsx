@@ -1,12 +1,12 @@
 /* eslint-disable no-undefined */
-import LibLogger from "../logger";
+import LibLogger from "../logger.js";
 import { AllItemTypeArrays, ComKey, Item, LocKeyArray, OperationParams, PriKey } from "@fjell/types";
 import { ikToLKA, isValidPriKey } from "@fjell/core";
 import React, { createElement, useCallback, useEffect, useMemo, useState } from "react";
-import { usePItemAdapter } from "./PItemAdapter";
-import * as PItem from "./PItem";
-import * as PItemAdapter from "./PItemAdapter";
-import { useAsyncError } from "../useAsyncError";
+import { usePItemAdapter } from "./PItemAdapter.js";
+import * as PItem from "./PItem.js";
+import * as PItemAdapter from "./PItemAdapter.js";
+import { useAsyncError } from "../useAsyncError.js";
 
 const logger = LibLogger.get('PItemLoad');
 

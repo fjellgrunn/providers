@@ -1,9 +1,9 @@
 import { Item } from "@fjell/types";
 import React, { useEffect, useMemo } from "react";
-import { useCItemAdapter } from "./CItemAdapter";
-import { createStableHash } from '../utils';
-import * as CItemAdapter from "./CItemAdapter";
-import * as CItem from "./CItem";
+import { useCItemAdapter } from "./CItemAdapter.js";
+import { createStableHash } from '../utils.js';
+import * as CItemAdapter from "./CItemAdapter.js";
+import * as CItem from "./CItem.js";
 
 export const CItemFacet = <
   V extends Item<S, L1, L2, L3, L4, L5>,

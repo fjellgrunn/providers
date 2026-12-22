@@ -1,5 +1,5 @@
 /* eslint-disable no-undefined */
-import * as AItem from "../AItem";
+import * as AItem from "../AItem.js";
 
 import { Item } from "@fjell/types";
 import * as React from "react";
