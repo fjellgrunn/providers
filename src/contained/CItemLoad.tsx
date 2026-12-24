@@ -91,8 +91,9 @@ export const CItemLoad = <
   const matches = (owners?: readonly LocKey<L1 | L2 | L3 | L4 | L5>[] | null) =>
     !owners?.length || (Array.isArray(path) && path.length === owners.length &&
       owners.every((owner, i) => isLocKeyEqualNormalized<L1, L2, L3, L4, L5>(owner, path[i])));
-  const ownerMatches = !requested || (matches(parentLocations) && (!ownerKey ||
-    matches([{ kt: ownerKey.kt, lk: ownerKey.pk }, ...(ownerKey.loc ?? [])])));
+  // A retained key, supplied row or stale locations cannot stand in for a cleared parent.
+  const ownerMatches = !!requested && !!ownerKey && matches(parentLocations) &&
+    matches([{ kt: ownerKey.kt, lk: ownerKey.pk }, ...(ownerKey.loc ?? [])]);
   const itemKey = ownerMatches && requested ? requested as ComKey<S, L1, L2, L3, L4, L5> : undefined;
   const canLoad = providedItem === undefined && !!itemKey && isValidComKey(itemKey);
   const selection = createStableHash([itemKey, parentItem?.key, parentLocations]);

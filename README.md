@@ -256,5 +256,7 @@ replace the current item or raise an obsolete error. An active read failure
 still reaches the error boundary. A primary selection uses one read for
 loading and rendering. A cache change can trigger a fresh read.
 
-When the parent item or its locations disagree with the requested path,
-`CItemLoad` exposes no selection and makes no read.
+When the parent is absent or its key or locations disagree with the requested
+path, `CItemLoad` exposes no selection and makes no read. Clearing the parent
+also hides a previously supplied child, even if the caller retains that child
+or its key until the next render.

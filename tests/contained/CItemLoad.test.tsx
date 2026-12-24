@@ -89,7 +89,10 @@ describe('CItemLoad', () => {
   let ParentContext: React.Context<ParentItemContextType | undefined>;
   let AdapterContext: React.Context<TestItemAdapterContextType | undefined>;
 
+  let activeParent: ParentItem | null;
+
   beforeEach(async () => {
+    activeParent = parentItem;
     vi.resetAllMocks();
 
     // Reset mocked functions
@@ -167,10 +170,10 @@ describe('CItemLoad', () => {
     vi.mocked(useAItem).mockReturnValue({
       name: 'parent',
       key: parentItem.key,
-      locations: [],
+      get locations(): [] | null { return activeParent ? [] : null; },
       pkTypes: ['container'],
       parentItem: null,
-      item: parentItem,
+      get item() { return activeParent; },
       isLoading: false,
       isUpdating: false,
       isRemoving: false,
@@ -547,11 +550,12 @@ describe('CItemLoad', () => {
       return { resolve, reject };
     }
 
-    function selector() {
+    function selector(provided?: TestItem) {
       const frames: TestItemContextType[] = [];
       const view = (ik: typeof itemKey | null) => (
         <CItemLoad name="TestItem" adapter={AdapterContext} context={TestContext}
-          contextName="TestItemContext" ik={ik} parent={ParentContext} parentContextName="ParentContext">
+          contextName="TestItemContext" parent={ParentContext} parentContextName="ParentContext"
+          {...(provided ? { item: provided } : { ik })}>
           <TestContext.Consumer>{value => {
             if (value) frames.push(value);
             return null;
@@ -612,6 +616,44 @@ describe('CItemLoad', () => {
       expect(selected.current().isLoading).toBe(true);
       selected.unmount();
       await act(async () => next.reject(new Error('after unmount')));
+    });
+
+    function expectNoSelection(frame: TestItemContextType) {
+      expect(frame.key).toBeUndefined();
+      expect(frame.item).toBeNull();
+      expect(frame.locations).toBeNull();
+      expect(frame.isLoading).toBe(false);
+    }
+
+    it('does not retrieve a retained key until the parent is available', async () => {
+      activeParent = null;
+      const selected = selector();
+      expect(mockRetrieve).not.toHaveBeenCalled();
+      expectNoSelection(selected.current());
+      activeParent = parentItem;
+      selected.select(itemKey);
+      await waitFor(() => expect(selected.current().item).toBe(testItem));
+      expect(mockRetrieve).toHaveBeenCalledTimes(1);
+    });
+
+    it('hides a supplied child as soon as the parent is cleared', () => {
+      const selected = selector(testItem);
+      expect(selected.current().item).toBe(testItem);
+      activeParent = null;
+      selected.select(itemKey).forEach(expectNoSelection);
+      expectNoSelection(selected.current());
+      expect(mockRetrieve).not.toHaveBeenCalled();
+    });
+
+    it('ignores an in-flight result when only the parent is cleared', async () => {
+      const first = pendingRead();
+      const selected = selector();
+      expect(selected.current().isLoading).toBe(true);
+      activeParent = null;
+      selected.select(itemKey).forEach(expectNoSelection);
+      await act(async () => first.resolve(testItem));
+      expectNoSelection(selected.current());
+      expect(mockRetrieve).toHaveBeenCalledTimes(1);
     });
 
     it('does not retrieve a key belonging to a different parent', async () => {
