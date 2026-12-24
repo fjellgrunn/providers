@@ -53,6 +53,11 @@ describe('Code Review Fixes', () => {
   });
 
   describe('createStableHash consistency', () => {
+    it('keeps escaped key and value boundaries distinct', () => {
+      expect(createStableHash({ a: 'x","b":"y' })).not.toBe(createStableHash({ a: 'x', b: 'y' }));
+      expect(createStableHash({ 'a":"x","b': 'y' })).not.toBe(createStableHash({ a: 'x', b: 'y' }));
+      expect(createStableHash(['x","y'])).not.toBe(createStableHash(['x', 'y']));
+    });
     it('should produce consistent hashes for equivalent objects', () => {
       const obj1 = { b: 2, a: 1, c: 3 };
       const obj2 = { a: 1, b: 2, c: 3 };

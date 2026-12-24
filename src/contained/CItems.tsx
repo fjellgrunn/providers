@@ -12,6 +12,10 @@ export interface ContextType<
   L4 extends string = never,
   L5 extends string = never
 > extends AItems.ContextType<V, S, L1, L2, L3, L4, L5> {
+  /** Failed initial load or refresh. Cleared when a new CItemsQuery read starts. */
+  error?: Error;
+  /** Retry the current CItemsQuery. Failures are exposed on error. */
+  retry?: () => Promise<void>;
   parentItem: Item<L1, L2, L3, L4, L5> | null;
 }
 

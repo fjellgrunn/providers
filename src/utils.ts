@@ -30,7 +30,7 @@ export function createStableHash(obj: any): string {
     if (value === undefined) return 'undefined';
 
     if (typeof value !== 'object') {
-      return typeof value === 'string' ? `"${value}"` : String(value);
+      return typeof value === 'string' ? JSON.stringify(value) : String(value);
     }
 
     // Handle circular references
@@ -54,7 +54,7 @@ export function createStableHash(obj: any): string {
 
     // Handle regular objects
     const keys = Object.keys(value).sort(); // Sort keys for consistent ordering
-    const result = '{' + keys.map(key => `"${key}":${serialize(value[key])}`).join(',') + '}';
+    const result = '{' + keys.map(key => `${JSON.stringify(key)}:${serialize(value[key])}`).join(',') + '}';
     seen.delete(value);
     return result;
   }

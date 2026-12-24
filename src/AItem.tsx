@@ -103,8 +103,10 @@ export const useAItem = <
   L2 extends string = never,
   L3 extends string = never,
   L4 extends string = never,
-  L5 extends string = never
->(context: Context<V, S, L1, L2, L3, L4, L5>, contextName: string): ContextType<V, S, L1, L2, L3, L4, L5> => {
+  L5 extends string = never,
+  State extends Pick<ContextType<V, S, L1, L2, L3, L4, L5>, 'item' | 'locations'> =
+    ContextType<V, S, L1, L2, L3, L4, L5>
+>(context: React.Context<State | undefined>, contextName: string): State => {
   const contextInstance = React.useContext(context);
   // eslint-disable-next-line no-undefined
   if (contextInstance === undefined) {

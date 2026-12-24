@@ -733,14 +733,36 @@ describe('CItemAdapter', () => {
         expect(result.current.pkTypes).toEqual(['test', 'container']);
       });
 
-      // Wait a bit for promise resolution
-      await new Promise(resolve => setTimeout(resolve, 10));
+      // pkTypes is available before the asynchronous cache has resolved.
+      await waitFor(() => expect(result.current.cache).toBe(testItemCache));
 
       await act(async () => {
         await result.current.all();
       });
 
       expect(testItemCache.operations.all).toHaveBeenCalled();
+    });
+
+    it('ignores a cache that resolves after a switch to a different source', async () => {
+      let resolve!: (value: TestItemCache) => void;
+      const pending = new Promise<TestItemCache>(done => { resolve = done; });
+      const delayed = Object.assign(pending, testItemCache);
+      const replacement = { ...testItemCache, operations: {
+        ...testItemCache.operations, all: vi.fn().mockResolvedValue({ items: [], metadata: {} })
+      } };
+      let selected: TestItemCache = delayed;
+      const wrapper: React.FC<{ children: ReactNode }> = ({ children }) => (
+        <Adapter name="switch" cache={selected} context={TestItemContext}>{children}</Adapter>
+      );
+      const { result, rerender } = renderHook(() => useTestItemAdapter(), { wrapper });
+      selected = replacement;
+      rerender();
+      await waitFor(() => expect(result.current.cache).toBe(replacement));
+      await act(async () => { resolve(testItemCache); await pending; });
+      expect(result.current.cache).toBe(replacement);
+      await result.current.all();
+      expect(replacement.operations.all).toHaveBeenCalledOnce();
+      expect(testItemCache.operations.all).not.toHaveBeenCalled();
     });
 
     it('should handle promise-based cache initialization failure', async () => {

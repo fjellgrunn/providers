@@ -222,3 +222,21 @@ Apache-2.0
 This package is part of the Fjell ecosystem. For contributing guidelines and development setup, please refer to the main Fjell documentation.
 
 Built by the Fjell team.
+
+### Loading a contained collection
+
+`CItemsQuery` keeps its rows, pagination and error together. Changing the parent
+path, query, page options or source hides the previous rows immediately. Only
+the most recent request for the current inputs can update the collection.
+A failed refresh retains the last successful page for those same inputs.
+
+```tsx
+const { items, isLoading, error, retry } = CItems.useCItems(players, 'players');
+if (isLoading) return <p>Loading players…</p>;
+if (error) return <button onClick={retry}>Retry loading players</button>;
+return <p>{items.length} players</p>;
+```
+
+A retry reports failure through `error`. Calling `all()` explicitly still
+rejects on failure. Other collection providers may omit `error` and `retry`.
+For typed primary and nested contexts see `tests/packed-consumer/nested-query.tsx`.

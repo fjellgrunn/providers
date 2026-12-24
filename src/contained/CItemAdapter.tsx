@@ -68,8 +68,8 @@ export const Adapter = <
   name,
   cache,
   context,
-  aggregates = {},
-  events = {},
+  aggregates,
+  events,
   addActions,
   addFacets,
   addAllActions,
@@ -110,24 +110,30 @@ export const Adapter = <
     }
   }, [cache, aggregates, events, name]);
 
-  const [resolvedSourceCache, setResolvedSourceCache] = React.useState<Cache<V, S, L1, L2, L3, L4, L5> | null>(null);
+  // A new source must never expose the previous source during its first
+  // render. Synchronous caches can be used immediately. Only a matching
+  // asynchronous initialization may replace the current cache.
+  type Source = Cache<V, S, L1, L2, L3, L4, L5>;
+  const [resolved, setResolved] = React.useState<{ source: typeof sourceCache; cache: Source }>();
+  const pending = sourceCache && 'then' in sourceCache && typeof sourceCache.then === 'function'
+    ? sourceCache : null;
+  const resolvedSourceCache = pending
+    ? resolved?.source === pending ? resolved.cache : null
+    : sourceCache as Source | null;
 
   // State to trigger re-renders when cache events occur
   const [cacheVersion, setCacheVersion] = React.useState(0);
 
   React.useEffect(() => {
-    if (sourceCache) {
-      if ('then' in sourceCache && typeof sourceCache.then === 'function') {
-        (sourceCache as Promise<Cache<V, S, L1, L2, L3, L4, L5>>).then(c => {
-          setResolvedSourceCache(c);
-        }).catch(error => {
-          logger.error('Failed to initialize source cache in %s: %s', name, error);
-        });
-      } else {
-        setResolvedSourceCache(sourceCache as Cache<V, S, L1, L2, L3, L4, L5>);
-      }
-    }
-  }, [sourceCache, name]);
+    if (!pending) return;
+    let active = true;
+    pending.then(c => {
+      if (active) setResolved({ source: pending, cache: c });
+    }).catch(error => {
+      if (active) logger.error('Failed to initialize source cache in %s: %s', name, error);
+    });
+    return () => { active = false; };
+  }, [pending, name]);
 
   // Subscribe to cache events to trigger re-renders
   React.useEffect(() => {
