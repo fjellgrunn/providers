@@ -31,10 +31,10 @@
     "docs:test": "cd docs && npm run test"
   },
   "dependencies": {
-    "@fjell/cache": "5.0.1",
-    "@fjell/client-api": "5.0.0",
-    "@fjell/core": "5.0.0",
-    "@fjell/logging": "5.0.0",
+    "@fjell/cache": "5.1.0",
+    "@fjell/client-api": "5.1.0",
+    "@fjell/core": "5.0.1",
+    "@fjell/logging": "5.0.1",
     "@fjell/types": "5.0.0",
     "react-error-boundary": "^6.1.2"
   },

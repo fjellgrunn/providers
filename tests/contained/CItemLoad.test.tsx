@@ -76,14 +76,14 @@ describe('CItemLoad', () => {
     },
   };
 
-  let mockRetrieve: ReturnType<typeof vi.fn>;
-  let mockRemove: ReturnType<typeof vi.fn>;
-  let mockUpdate: ReturnType<typeof vi.fn>;
-  let mockAction: ReturnType<typeof vi.fn>;
-  let mockFacet: ReturnType<typeof vi.fn>;
-  let mockSet: ReturnType<typeof vi.fn>;
-  let mockAddActions: ReturnType<typeof vi.fn>;
-  let mockAddFacets: ReturnType<typeof vi.fn>;
+  const mockRetrieve = vi.fn<TestItemAdapterContextType['retrieve']>();
+  const mockRemove = vi.fn<TestItemAdapterContextType['remove']>();
+  const mockUpdate = vi.fn<TestItemAdapterContextType['update']>();
+  const mockAction = vi.fn<TestItemAdapterContextType['action']>();
+  const mockFacet = vi.fn<TestItemAdapterContextType['facet']>();
+  const mockSet = vi.fn<TestItemAdapterContextType['set']>();
+  const mockAddActions = vi.fn<NonNullable<TestItemAdapterContextType['addActions']>>();
+  const mockAddFacets = vi.fn<NonNullable<TestItemAdapterContextType['addFacets']>>();
 
   let TestContext: React.Context<TestItemContextType | undefined>;
   let ParentContext: React.Context<ParentItemContextType | undefined>;
@@ -122,14 +122,14 @@ describe('CItemLoad', () => {
     vi.mocked(ikToLKA).mockImplementation((key) => (key && 'loc' in key) ? key.loc || [] as any : [] as any);
 
     // Setup adapter methods
-    mockRetrieve = vi.fn().mockResolvedValue(testItem);
-    mockRemove = vi.fn().mockResolvedValue(undefined);
-    mockUpdate = vi.fn().mockResolvedValue(testItem);
-    mockAction = vi.fn().mockResolvedValue(testItem);
-    mockFacet = vi.fn().mockResolvedValue({ data: 'facet-result' });
-    mockSet = vi.fn().mockResolvedValue(testItem);
-    mockAddActions = vi.fn().mockReturnValue({ customAction: vi.fn() });
-    mockAddFacets = vi.fn().mockReturnValue({ customFacet: vi.fn() });
+    mockRetrieve.mockResolvedValue(testItem);
+    mockRemove.mockResolvedValue(undefined);
+    mockUpdate.mockResolvedValue(testItem);
+    mockAction.mockResolvedValue([testItem, []]);
+    mockFacet.mockResolvedValue({ data: 'facet-result' });
+    mockSet.mockResolvedValue(testItem);
+    mockAddActions.mockReturnValue({ customAction: vi.fn() });
+    mockAddFacets.mockReturnValue({ customFacet: vi.fn() });
 
     // Setup contexts
     TestContext = React.createContext<TestItemContextType | undefined>(undefined);
@@ -138,7 +138,9 @@ describe('CItemLoad', () => {
 
     // Setup the mocked hooks
     const { useCItemAdapter } = await import('../../src/contained/CItemAdapter');
-    vi.mocked(useCItemAdapter).mockReturnValue({
+    vi.mocked(useCItemAdapter<TestItem, 'test', 'container'>).mockReturnValue({
+      cache: null,
+      cacheVersion: 0,
       pkTypes: ['test'],
       name: 'test',
       all: vi.fn().mockResolvedValue([testItem]),
@@ -433,8 +435,9 @@ describe('CItemLoad', () => {
       const body = { param: 'value' };
 
       await act(async () => {
-        const result = await contextValue.action(actionName, body);
+        const [result, affected] = await contextValue.action(actionName, body);
         expect(result).toBe(testItem);
+        expect(affected).toEqual([]);
       });
 
       expect(mockAction).toHaveBeenCalledWith(itemKey, actionName, body);
@@ -518,9 +521,9 @@ describe('CItemLoad', () => {
         // Initially not removing
         expect(contextValue.isRemoving).toBe(false);
 
-        // Execute remove operation
+        const current = contextValue;
         await act(async () => {
-          await contextValue.remove();
+          await current.remove();
         });
 
         // Verify the mock was called
@@ -529,6 +532,127 @@ describe('CItemLoad', () => {
         // After operation completes, should not be removing
         expect(contextValue.isRemoving).toBe(false);
       }
+    });
+  });
+
+  describe('Changing the selected contained item', () => {
+    const otherKey: typeof itemKey = { ...itemKey, pk: 'other' };
+    const other = { ...testItem, key: otherKey };
+
+    function pendingRead() {
+      let resolve!: (item: TestItem) => void;
+      let reject!: (error: Error) => void;
+      const promise = new Promise<TestItem>((ok, fail) => { resolve = ok; reject = fail; });
+      mockRetrieve.mockReturnValueOnce(promise);
+      return { resolve, reject };
+    }
+
+    function selector() {
+      const frames: TestItemContextType[] = [];
+      const view = (ik: typeof itemKey | null) => (
+        <CItemLoad name="TestItem" adapter={AdapterContext} context={TestContext}
+          contextName="TestItemContext" ik={ik} parent={ParentContext} parentContextName="ParentContext">
+          <TestContext.Consumer>{value => {
+            if (value) frames.push(value);
+            return null;
+          }}</TestContext.Consumer>
+        </CItemLoad>
+      );
+      const { rerender, unmount } = render(view(itemKey));
+      return {
+        current: () => frames[frames.length - 1],
+        select: (ik: typeof itemKey | null) => {
+          const start = frames.length;
+          rerender(view(ik));
+          return frames.slice(start);
+        },
+        unmount,
+      };
+    }
+
+    it('never renders the previous item while a new key is loading', async () => {
+      const selected = selector();
+      await waitFor(() => expect(selected.current().item).toBe(testItem));
+      const next = pendingRead();
+      const frames = selected.select(otherKey);
+      expect(frames.length).toBeGreaterThan(0);
+      for (const frame of frames) {
+        expect(frame.key).toEqual(otherKey);
+        expect(frame.item).toBeNull();
+        expect(frame.locations).toBeNull();
+        expect(frame.isLoading).toBe(true);
+      }
+      await act(async () => next.resolve(other));
+      expect(selected.current().item).toBe(other);
+      expect(selected.current().isLoading).toBe(false);
+    });
+
+    it('ignores a prior completion even after selecting the original key again', async () => {
+      const first = pendingRead();
+      const second = pendingRead();
+      const current = pendingRead();
+      const selected = selector();
+      selected.select(otherKey);
+      selected.select(itemKey);
+      const fresh = { ...testItem };
+      await act(async () => current.resolve(fresh));
+      await act(async () => second.resolve(other));
+      await act(async () => first.resolve(testItem));
+      expect(selected.current().item).toBe(fresh);
+      expect(selected.current().key).toEqual(itemKey);
+      expect(mockRetrieve).toHaveBeenCalledTimes(3);
+    });
+
+    it('ignores failures for a superseded key and after unmount', async () => {
+      const first = pendingRead();
+      const next = pendingRead();
+      const selected = selector();
+      selected.select(otherKey);
+      await act(async () => first.reject(new Error('old selection')));
+      expect(selected.current().isLoading).toBe(true);
+      selected.unmount();
+      await act(async () => next.reject(new Error('after unmount')));
+    });
+
+    it('does not retrieve a key belonging to a different parent', async () => {
+      const first = pendingRead();
+      const selected = selector();
+      selected.select({ ...itemKey, loc: [{ kt: 'container', lk: 'different' }] });
+      await act(async () => first.resolve(testItem));
+      expect(mockRetrieve).toHaveBeenCalledTimes(1);
+      expect(selected.current().item).toBeNull();
+      expect(selected.current().isLoading).toBe(false);
+    });
+
+    it('accepts a missing item as a completed load', async () => {
+      mockRetrieve.mockResolvedValueOnce(null);
+      const selected = selector();
+      await waitFor(() => expect(selected.current().isLoading).toBe(false));
+      expect(selected.current().item).toBeNull();
+      expect(selected.current().locations).toBeNull();
+    });
+
+    it('propagates an active read failure to the error boundary', async () => {
+      const request = pendingRead();
+      selector();
+      await expect(act(async () => request.reject(new Error('current read failed'))))
+        .rejects.toThrow('current read failed');
+    });
+
+    it('rejects a response for a different key', async () => {
+      const request = pendingRead();
+      selector();
+      await expect(act(async () => request.resolve(other)))
+        .rejects.toThrow('Retrieved item does not match the requested key');
+    });
+
+    it('does not repopulate a cleared selection', async () => {
+      const read = pendingRead();
+      const selected = selector();
+      selected.select(null);
+      await act(async () => read.resolve(testItem));
+      expect(selected.current().item).toBeNull();
+      expect(selected.current().isLoading).toBe(false);
     });
   });
 
@@ -557,7 +681,7 @@ describe('CItemLoad', () => {
       );
 
       render(<TestComponent />);
-      await waitFor(() => expect(contextValue?.item).toBeDefined());
+      await waitFor(() => expect(contextValue?.item).toBe(testItem));
 
       if (contextValue) {
         expect(contextValue.name).toBe('TestItem');

@@ -1,7 +1,7 @@
 
 import { Item, PriKey } from "@fjell/types";
 import { Cache } from "@fjell/cache";
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, render, renderHook, waitFor } from '@testing-library/react';
 import * as React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as PItem from '../../src/primary/PItem';
@@ -10,8 +10,9 @@ import { PItemLoad } from '../../src/primary/PItemLoad';
 
 // Test data
 const fixedDate = new Date('2023-01-01T00:00:00.000Z');
+const priKey: PriKey<'test'> = { kt: 'test', pk: 'test-key' };
 const testItem: Item<'test'> = {
-  key: { kt: 'test', pk: 'test-key' } as PriKey<'test'>,
+  key: priKey,
   id: 'test-id',
   name: 'Test Item',
   createdAt: fixedDate,
@@ -22,7 +23,6 @@ const testItem: Item<'test'> = {
     deleted: { at: null }
   }
 };
-const priKey = testItem.key;
 
 const createMockCache = () => {
   return {
@@ -90,6 +90,80 @@ describe('PItemLoad', () => {
     vi.clearAllMocks();
     // Clear the shared cache map before each test
     testItemCache = createMockCache();
+  });
+
+  describe('Changing the selected primary item', () => {
+    const newKey: PriKey<'test'> = { kt: 'test', pk: 0 };
+    const fresh = { ...testItem, key: newKey };
+
+    function controller() {
+      const reads: { key: PriKey<'test'>; resolve: (item: Item<'test'>) => void; reject: (reason: Error) => void }[] = [];
+      testItemCache.operations.retrieve = vi.fn((key: PriKey<'test'>) =>
+        new Promise<Item<'test'>>((resolve, reject) => reads.push({ key, resolve, reject })));
+      const frames: PItem.ContextType<Item<'test'>, 'test'>[] = [];
+      const view = (ik: PriKey<'test'> | null) => (
+        <TestItemAdapter>
+          <TestItemProvider ik={ik}>
+            <TestItemProviderContext.Consumer>{value => {
+              if (value) frames.push(value);
+              return null;
+            }}</TestItemProviderContext.Consumer>
+          </TestItemProvider>
+        </TestItemAdapter>
+      );
+      const { rerender, unmount } = render(view(priKey));
+      return {
+        reads,
+        current: () => frames[frames.length - 1],
+        select: (ik: PriKey<'test'> | null) => {
+          const start = frames.length;
+          rerender(view(ik));
+          return frames.slice(start);
+        },
+        unmount,
+      };
+    }
+
+    it('reads each selection once and never exposes the old team under a new key', async () => {
+      const selected = controller();
+      expect(selected.reads.map(read => read.key)).toEqual([priKey]);
+      await act(async () => selected.reads[0].resolve(testItem));
+      expect(selected.current().item).toBe(testItem);
+      const frames = selected.select(newKey);
+      expect(frames.length).toBeGreaterThan(0);
+      for (const frame of frames) {
+        expect(frame.key).toEqual(newKey);
+        expect(frame.isLoading).toBe(true);
+        expect(frame.item).toBeNull();
+        expect(frame.locations).toBeNull();
+      }
+      await act(async () => selected.reads[1].resolve(fresh));
+      expect(selected.current().item).toBe(fresh);
+      expect(selected.current().isLoading).toBe(false);
+      expect(selected.current().locations).toEqual([{ kt: 'test', lk: 0 }]);
+      selected.select({ ...newKey });
+      expect(selected.reads.map(read => read.key)).toEqual([priKey, newKey]);
+    });
+
+    it('ignores late resolutions and errors across selection changes', async () => {
+      const selected = controller();
+      selected.select(newKey);
+      await act(async () => selected.reads[1].resolve(fresh));
+      await act(async () => selected.reads[0].reject(new Error('obsolete read')));
+      expect(selected.current().item).toBe(fresh);
+      selected.select(priKey);
+      selected.select(null);
+      await act(async () => selected.reads[2].resolve(testItem));
+      expect(selected.current().item).toBeNull();
+      expect(selected.current().locations).toBeNull();
+      expect(selected.current().isLoading).toBe(false);
+    });
+
+    it('rejects a mismatched response without displaying the other team', async () => {
+      const selected = controller();
+      await expect(act(async () => selected.reads[0].resolve(fresh)))
+        .rejects.toThrow('Retrieved item does not match the requested key');
+    });
   });
 
   it('should retrieve an item with an itemKey', async () => {
@@ -213,7 +287,7 @@ describe('PItemLoad', () => {
   });
 
   it('should handle changing ik prop', async () => {
-    const newPriKey = { kt: 'test', pk: 'new-key' } as PriKey<'test'>;
+    const newPriKey: PriKey<'test'> = { kt: 'test', pk: 'new-key' };
     const newTestItem: Item<'test'> = {
       ...testItem,
       key: newPriKey,

@@ -240,3 +240,21 @@ return <p>{items.length} players</p>;
 A retry reports failure through `error`. Calling `all()` explicitly still
 rejects on failure. Other collection providers may omit `error` and `retry`.
 For typed primary and nested contexts see `tests/packed-consumer/nested-query.tsx`.
+
+### Explicit keys on create
+
+Both primary and contained adapters pass `create(item, { key })` through to
+the cache. An explicit zero is a valid ID. The key for a contained item must
+include its full parent path. Pass `{ locations }` instead when the server
+assigns a contained ID. The server must authorize client-selected IDs.
+
+### Selecting one record
+
+`PItemLoad` and `CItemLoad` clear the previous item and its locations on a
+change of key or owner. A read that finishes after another selection cannot
+replace the current item or raise an obsolete error. An active read failure
+still reaches the error boundary. A primary selection uses one read for
+loading and rendering. A cache change can trigger a fresh read.
+
+When the parent item or its locations disagree with the requested path,
+`CItemLoad` exposes no selection and makes no read.

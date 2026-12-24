@@ -1,7 +1,7 @@
 // Compile against the installed declarations as well as the source.
 import React from 'react';
 import type { Item } from '@fjell/types';
-import { CItem, CItemAdapter, CItems, CItemsQuery, PItem } from '@fjell/providers';
+import { CItem, CItemAdapter, CItems, CItemsQuery, PItem, PItemAdapter } from '@fjell/providers';
 
 type Team = Item<'team'> & { name: string };
 type Player = Item<'player', 'team'> & { shirt: number };
@@ -26,3 +26,9 @@ export function ErrorView() {
 // @ts-expect-error A goal needs a player within a team, not the team alone.
 export const wrongParent = <CItemsQuery parent={team} adapter={goalAdapter} context={goals}
   name="wrong" contextName="goals" parentContextName="team"/>;
+
+export async function createTeam(adapter: PItemAdapter.ContextType<Team, 'team'>) {
+  const properties: Partial<Team> = { name: 'North' };
+  const created: Team = await adapter.create(properties, { key: { kt: 'team', pk: 0 } });
+  return created;
+}

@@ -1,12 +1,13 @@
 /* eslint-disable no-undefined */
 import LibLogger from "../logger.js";
 import { AllItemTypeArrays, ComKey, Item, LocKeyArray, OperationParams, PriKey } from "@fjell/types";
-import { ikToLKA, isValidPriKey } from "@fjell/core";
-import React, { createElement, useCallback, useEffect, useMemo, useState } from "react";
+import { ikToLKA, isPriKeyEqualNormalized, isValidPriKey } from "@fjell/core";
+import React, { createElement, useCallback, useEffect, useMemo } from "react";
 import { usePItemAdapter } from "./PItemAdapter.js";
 import * as PItem from "./PItem.js";
 import * as PItemAdapter from "./PItemAdapter.js";
-import { useAsyncError } from "../useAsyncError.js";
+import { createStableHash } from '../utils.js';
+import { useItemRead } from "../useItemRead.js";
 
 const logger = LibLogger.get('PItemLoad');
 
@@ -39,8 +40,6 @@ export const PItemLoad = <
     providedItem
   });
 
-  const { throwAsyncError } = useAsyncError();
-
   // Validate that both ik and item are not provided at the same time
   if (ik !== undefined && providedItem !== undefined) {
     const errorMessage = `${name}: Cannot provide both 'ik' and 'item' parameters. Please provide only one.`;
@@ -55,17 +54,15 @@ export const PItemLoad = <
     throw new Error(errorMessage);
   }
 
-  const [itemKey, setItemKey] = React.useState<PriKey<S> | undefined>(ik ?? undefined);
-  const [isLoading, setIsLoading] = React.useState<boolean>(false);
+  const itemKey = useMemo((): PriKey<S> | undefined => {
+    if (providedItem) {
+      const { kt, pk } = providedItem.key;
+      return { kt, pk };
+    }
+    return ik && isValidPriKey(ik) ? ik : undefined;
+  }, [providedItem, ik]);
   const [isUpdating, setIsUpdating] = React.useState<boolean>(false);
   const [isRemoving, setIsRemoving] = React.useState<boolean>(false);
-
-  logger.debug(`${name}: Initial state set`, {
-    itemKey,
-    isLoading,
-    isUpdating,
-    isRemoving
-  });
 
   // Since we pass this to the actions constructor, don't destructure it yet
   const PItemAdapter = usePItemAdapter<V, S>(adapter, contextName);
@@ -87,82 +84,29 @@ export const PItemLoad = <
   const itemLogger = LibLogger.get('PItemLoad', ...(pkTypes || []));
   logger.debug(`${name}: Item logger created with pkTypes`, { pkTypes });
 
-  const [item, setItemState] = useState<V | null>(null);
-
-  // Load item from cache or use provided item
-  useEffect(() => {
-    if (providedItem) {
-      setItemState(providedItem);
-      return;
-    }
-    if (itemKey && isValidPriKey(itemKey)) {
-      // Use retrieve to get the item from cache (cache-first)
-      retrieveItem(itemKey as PriKey<S>).then(retrievedItem => {
-        setItemState(retrievedItem as V | null);
-      }).catch(error => {
-        logger.error(`${name}: Error retrieving item with key:`, { itemKey, error });
-        setItemState(null);
-      });
-    } else {
-      setItemState(null);
-    }
-  }, [itemKey, providedItem, retrieveItem]);
-
-  // Force a re-fetch when cache version changes (handled by PItemAdapter)
-  // This is a simple dependency that will cause re-fetch when PItemAdapter detects cache changes
-  useEffect(() => {
-    if (!itemKey || !isValidPriKey(itemKey) || providedItem) {
-      return;
-    }
-
-    // Re-fetch the item from cache when adapter context changes
-    // This will pick up updates made by other components
-    retrieveItem(itemKey as PriKey<S>).then(retrievedItem => {
-      setItemState(retrievedItem as V | null);
-    }).catch(error => {
-      logger.debug(`${name}: Error re-fetching item:`, error);
-    });
-  }, [retrieveItem]); // retrieveItem changes when PItemAdapter cache version changes
-
-  const locations: LocKeyArray<S> | null = useMemo(() => {
-    logger.debug(`${name}: Computing locations memoization`, { hasItem: !!item });
-
-    if (item) {
-      logger.debug(`${name}: Item exists, converting key to location array`, { itemKey: item.key });
-      const result = ikToLKA(item.key) as unknown as LocKeyArray<S>;
-      logger.debug(`${name}: Location array computed`, { locations: result });
-      return result;
-    } else {
-      logger.debug(`${name}: No item, returning null locations`);
-      return null;
-    }
-  }, [item])
+  const selection = createStableHash(itemKey);
+  const canLoad = providedItem === undefined && !!itemKey;
+  const read = useMemo(() => {
+    if (!canLoad || !itemKey) return undefined;
+    return async () => {
+      const value = await retrieveItem(itemKey);
+      if (value && (value.key.loc?.length || !isPriKeyEqualNormalized(
+        { kt: value.key.kt, pk: value.key.pk }, itemKey
+      ))) {
+        throw new Error(`${name}: Retrieved item does not match the requested key`);
+      }
+      return value ?? null;
+    };
+  }, [selection, canLoad, retrieveItem, PItemAdapter.cache, name]);
+  const { item: loaded, isLoading } = useItemRead(read);
+  const item = providedItem !== undefined ? providedItem : loaded;
+  const locations = useMemo((): LocKeyArray<S> | null =>
+    item ? ikToLKA<S>({ kt: item.key.kt, pk: item.key.pk }) : null, [item]);
 
   useEffect(() => {
-    logger.debug(`${name}: useEffect[ik] triggered`, { ik, providedItem });
-
-    if (providedItem) {
-      setItemKey(providedItem.key as PriKey<S>);
-      setIsLoading(false);
-      return;
-    }
-
-    if (ik && isValidPriKey(ik)) {
-      setItemKey(ik);
-      setIsLoading(true); // Set loading to true when we are about to fetch
-      retrieveItem(ik)
-        .catch((error) => {
-          logger.error(`${name}: Error retrieving item with key:`, { itemKey: ik, error });
-          throwAsyncError(error as Error);
-        })
-        .finally(() => {
-          setIsLoading(false);
-        });
-    } else {
-      setItemKey(undefined);
-      setIsLoading(false);
-    }
-  }, [ik, providedItem, retrieveItem]);
+    setIsUpdating(false);
+    setIsRemoving(false);
+  }, [selection]);
 
   const remove = useCallback(async () => {
     logger.debug(`${name}: remove() called`, {
