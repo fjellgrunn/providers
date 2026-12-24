@@ -1,5 +1,5 @@
 /* eslint-disable no-undefined */
-import { AllItemTypeArrays, AllOperationResult, AllOptions, ComKey, FindOperationResult, FindOptions, Item, ItemQuery, LocKeyArray, OperationParams, PriKey } from "@fjell/types";
+import { AllItemTypeArrays, AllOperationResult, AllOptions, ComKey, CreateOptions, FindOperationResult, FindOptions, Item, ItemQuery, LocKeyArray, OperationParams, PriKey } from "@fjell/types";
 import { abbrevIK } from "@fjell/core";
 import React, { createElement, useCallback, useEffect, useMemo } from "react";
 
@@ -210,10 +210,11 @@ export const Adapter = <
 
   const create = useCallback(async (
     item: Partial<Item<S>>,
+    options?: CreateOptions<S>,
   ): Promise<V> => {
     const startTime = Date.now();
     
-    logger.trace('create', { item });
+    logger.trace('create', { hasExplicitKey: !!options?.key });
     logger.debug('PROVIDER: create() started', {
       adapterName: name,
       hasPartialData: !!item
@@ -222,7 +223,9 @@ export const Adapter = <
     const cache = ensureCache('create');
     
     const cacheStartTime = Date.now();
-    const newItem = await cache.operations.create(item);
+    const newItem = options === undefined
+      ? await cache.operations.create(item)
+      : await cache.operations.create(item, options);
     const cacheDuration = Date.now() - cacheStartTime;
     
     const totalDuration = Date.now() - startTime;

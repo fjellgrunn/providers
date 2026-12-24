@@ -135,6 +135,22 @@ describe('PItemAdapter', () => {
     expect(testItemCache.operations.create).toHaveBeenCalledWith(testItem);
   });
 
+  it('forwards an explicit zero key to the primary cache without changing item fields', async () => {
+    const { result } = renderHook(() => usePItemAdapter(TestItemContext, 'test'), { wrapper: TestItemAdapter });
+    const key: PriKey<'test'> = { kt: 'test', pk: 0 };
+    const properties: Partial<TestItem> = { name: 'North' };
+    const created = { ...testItem, ...properties, key: { ...testItem.key, pk: 0 } };
+    vi.mocked(testItemCache.operations.create).mockResolvedValueOnce(created);
+
+    await act(async () => {
+      expect(await result.current.create(properties, { key })).toEqual(created);
+    });
+
+    expect(testItemCache.operations.create).toHaveBeenCalledTimes(1);
+    expect(testItemCache.operations.create).toHaveBeenCalledWith({ name: 'North' }, { key });
+    expect(properties).toEqual({ name: 'North' });
+  });
+
   it('should update an item', async () => {
     const wrapper: React.FC<{ children: ReactNode }> = ({ children }) => (
       <TestItemAdapter>{children}</TestItemAdapter>

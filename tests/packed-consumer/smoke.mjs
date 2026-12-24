@@ -13,6 +13,5 @@ function Person() {
 const html = renderToStaticMarkup(createElement(PItemAdapter.Adapter,
   { name: 'People', cache, context }, createElement(Person)));
 assert.equal(html, '<span>Alex Rivera — person</span>');
-// This fixture still installs published Cache v4, whose timers retain Node.
-// The separate Cache smoke test verifies natural teardown on the fixed archive.
-process.stdout.write('PACKED_SMOKE_COMPLETE\n', () => process.exit(0));
+// A completed server-side render must release the process without a forced exit.
+process.stdout.write('PACKED_SMOKE_COMPLETE\n');

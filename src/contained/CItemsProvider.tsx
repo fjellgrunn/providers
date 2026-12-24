@@ -1,7 +1,7 @@
 import * as AItem from "../AItem.js";
 import { ComKey, Item, LocKeyArray, PaginationMetadata, PriKey } from "@fjell/types";
 import { abbrevIK, abbrevLKA } from "@fjell/core";
-import React, { createElement, useCallback, useEffect, useMemo } from "react";
+import React, { createElement, useCallback, useMemo } from "react";
 import { useCItemAdapter } from "./CItemAdapter.js";
 
 import LibLogger from "../logger.js";
@@ -17,7 +17,9 @@ export const CItemsProvider = <
   L2 extends string = never,
   L3 extends string = never,
   L4 extends string = never,
-  L5 extends string = never
+  L5 extends string = never,
+  Parent extends Pick<AItem.ContextType<Item<L1, L2, L3, L4, L5>, L1, L2, L3, L4, L5>, 'item' | 'locations'> =
+    AItem.ContextType<Item<L1, L2, L3, L4, L5>, L1, L2, L3, L4, L5>
 >(
     {
       name,
@@ -32,6 +34,8 @@ export const CItemsProvider = <
       facetResults = {},
       isLoadingParam = false,
       metadata,
+      error,
+      retry,
       overrides,
     }: {
     name: string;
@@ -47,13 +51,15 @@ export const CItemsProvider = <
     children?: React.ReactNode;
     context: CItems.Context<V, S, L1, L2, L3, L4, L5>;
     contextName: string;
-    parent: AItem.Context<Item<L1, L2, L3, L4, L5, never>, L1, L2, L3, L4, L5>;
+    parent: React.Context<Parent | undefined>;
     parentContextName: string;
     renderEach?: (item: V) => React.ReactNode;
     items?: V[] | null;
     facetResults?: Record<string, any>;
     isLoadingParam?: boolean;
     metadata?: PaginationMetadata;
+    error?: Error;
+    retry?: () => Promise<void>;
     overrides?: {
       all?: () => Promise<V[] | null>;
       one?: () => Promise<V | null>;
@@ -61,7 +67,7 @@ export const CItemsProvider = <
   }
   ) => {
 
-  const [isLoading, setIsLoading] = React.useState<boolean>(true);
+  const [isLoading, setIsLoading] = React.useState(false);
   const [isCreating, setIsCreating] = React.useState<boolean>(false);
   const [isUpdating, setIsUpdating] = React.useState<boolean>(false);
   const [isRemoving, setIsRemoving] = React.useState<boolean>(false);
@@ -88,14 +94,10 @@ export const CItemsProvider = <
     addAllFacets,
   } = adapterContext;
 
-  const parentContext = AItem.useAItem<Item<L1, L2, L3, L4, L5>, L1, L2, L3, L4, L5>(parent, parentContextName);
+  const parentContext = AItem.useAItem<Item<L1, L2, L3, L4, L5>, L1, L2, L3, L4, L5, never, Parent>(parent, parentContextName);
 
   const parentLocations = parentContext.locations;
   const parentItem = parentContext.item;
-
-  useEffect(() => {
-    setIsLoading(isLoadingParam);
-  }, [isLoadingParam]);
 
   const create = useCallback(async (item: Partial<Item<S, L1, L2, L3, L4, L5>>) => {
     if (parentLocations) {
@@ -373,7 +375,9 @@ export const CItemsProvider = <
     items: items || [],
     facetResults: facetResults || {},
     parentItem: parentItem as Item<L1, L2, L3, L4, L5> | null,
-    isLoading,
+    isLoading: isLoadingParam || isLoading,
+    error,
+    retry,
     isCreating,
     isUpdating,
     isRemoving,

@@ -2,15 +2,15 @@
 import * as AItem from "../AItem.js";
 import LibLogger from "../logger.js";
 import { ComKey, Item, LocKey, LocKeyArray, OperationParams, PriKey } from "@fjell/types";
-import { abbrevIK, ikToLKA, isComKey, isValidComKey } from "@fjell/core";
+import { abbrevIK, ikToLKA, isComKey, isItemKeyEqualNormalized, isLocKeyEqualNormalized, isValidComKey } from "@fjell/core";
 import React, { createElement, useCallback, useEffect, useMemo } from "react";
 import { useCItemAdapter } from "./CItemAdapter.js";
 import * as CItemAdapter from "./CItemAdapter.js";
 import * as CItem from "./CItem.js";
 import * as Faceted from "../Faceted.js";
-import { useAsyncError } from "../useAsyncError.js";
+import { createStableHash } from '../utils.js';
+import { useItemRead } from "../useItemRead.js";
 
-// TODO: ALign the null iks and debugging statement changes made on 9/12 in PItemProvider with this.
 const logger = LibLogger.get('CItemLoad');
 
 export const CItemLoad = <
@@ -45,8 +45,6 @@ export const CItemLoad = <
   }
   ) => {
 
-  const { throwAsyncError } = useAsyncError();
-
   // Validate that both ik and item are not provided at the same time
   if (ik !== undefined && providedItem !== undefined) {
     const errorMessage = `${name}: Cannot provide both 'ik' and 'item' parameters. Please provide only one.`;
@@ -54,8 +52,10 @@ export const CItemLoad = <
     throw new Error(errorMessage);
   }
 
-  const [itemKey, setItemKey] = React.useState<ComKey<S, L1, L2, L3, L4, L5> | undefined>(undefined);
-  const [isLoading, setIsLoading] = React.useState<boolean>(providedItem !== undefined ? false : true);
+  if (ik && !isComKey(ik)) {
+    throw new Error(`${name}: Key is not a ComKey`);
+  }
+
   const [isUpdating, setIsUpdating] = React.useState<boolean>(false);
   const [isRemoving, setIsRemoving] = React.useState<boolean>(false);
 
@@ -82,7 +82,33 @@ export const CItemLoad = <
     locations: parentLocations,
   } = useMemo(() => parentItemAdapter, [parentItemAdapter]);
 
-  const [item, setItemState] = React.useState<V | null>(null);
+  // A selection must be current during render, before the previous effect is cleaned up.
+  // Use the whole ordered path because two parents can have the same child ID.
+  const requested = providedItem === undefined ? ik : providedItem?.key;
+  const path = requested?.loc;
+  // ikToLKA of a composite key describes its siblings, so include the parent itself here.
+  const ownerKey = parentItem?.key;
+  const matches = (owners?: readonly LocKey<L1 | L2 | L3 | L4 | L5>[] | null) =>
+    !owners?.length || (Array.isArray(path) && path.length === owners.length &&
+      owners.every((owner, i) => isLocKeyEqualNormalized<L1, L2, L3, L4, L5>(owner, path[i])));
+  // A retained key, supplied row or stale locations cannot stand in for a cleared parent.
+  const ownerMatches = !!requested && !!ownerKey && matches(parentLocations) &&
+    matches([{ kt: ownerKey.kt, lk: ownerKey.pk }, ...(ownerKey.loc ?? [])]);
+  const itemKey = ownerMatches && requested ? requested as ComKey<S, L1, L2, L3, L4, L5> : undefined;
+  const canLoad = providedItem === undefined && !!itemKey && isValidComKey(itemKey);
+  const selection = createStableHash([itemKey, parentItem?.key, parentLocations]);
+  const read = useMemo(() => {
+    if (!canLoad || !itemKey) return undefined;
+    return async () => {
+      const value = await retrieveItem(itemKey);
+      if (value && (!isComKey(value.key) || !isItemKeyEqualNormalized(value.key, itemKey))) {
+        throw new Error(`${name}: Retrieved item does not match the requested key`);
+      }
+      return value ?? null;
+    };
+  }, [selection, canLoad, retrieveItem, cItemAdapter.cache, name]);
+  const { item: loaded, isLoading } = useItemRead(read);
+  const item = providedItem !== undefined ? (ownerMatches ? providedItem : null) : loaded;
 
   const locations: LocKeyArray<S, L1, L2, L3, L4> | null = useMemo(() => {
     if (!item) {
@@ -91,7 +117,7 @@ export const CItemLoad = <
     // For composite items, combine parent locations with the current item's location
     // Location arrays must be ordered: immediate parent FIRST, root LAST
     // The current item is the immediate parent for any child items
-    if (parentLocations && isComKey(item.key)) {
+    if (parentLocations?.length && isComKey(item.key)) {
       const itemLocKey = { kt: item.key.kt, lk: item.key.pk } as LocKey<S>;
       // Prepend the current item (immediate parent) to parent locations (ancestors)
       return [itemLocKey, ...parentLocations] as unknown as LocKeyArray<S, L1, L2, L3, L4>;
@@ -102,80 +128,10 @@ export const CItemLoad = <
     }
   }, [item, parentLocations])
 
-  // Set item key from ik or provided item
   useEffect(() => {
-    logger.trace('useEffect[ik]', { ik, providedItem });
-
-    // If a providedItem is supplied, extract the key from it
-    if (providedItem !== undefined) {
-      if (providedItem && providedItem.key) {
-        logger.debug('Using key from provided item', { itemKey: providedItem.key });
-        setItemKey(providedItem.key as ComKey<S, L1, L2, L3, L4, L5>);
-      } else {
-        logger.debug('Provided item is null or has no key');
-        setItemKey(undefined);
-      }
-      return;
-    }
-
-    if (ik) {
-      if (isComKey(ik)) {
-        logger.debug('Key has been provided', { ik });
-        setItemKey(ik);
-      } else {
-        const errorMessage = `${name}: Key is not a ComKey`;
-        logger.error(errorMessage, { ik });
-        setIsLoading(false);
-        throwAsyncError(new Error(errorMessage));
-      }
-    } else {
-      logger.debug('No item key was provided, no item will be retrieved', { ik });
-      setIsLoading(false);
-      setItemKey(undefined);
-    }
-  }, [ik, providedItem]);
-
-  // Load item from cache or use provided item (consolidated effect)
-  useEffect(() => {
-    // If a providedItem is supplied, use it directly and skip cache retrieval
-    if (providedItem !== undefined) {
-      logger.debug('Using provided item directly', { providedItem });
-      setItemState(providedItem);
-      setIsLoading(false);
-      setIsUpdating(false);
-      setIsRemoving(false);
-      return;
-    }
-
-    // We only call the cache if the key is valid.  If we don't do this we end up driving up errors
-    // And here's the explanation, there are cases where you don't have a valid key, and a null result is expected
-    // if we don't do this we end up with making a request to the server we know will fail.
-    if (itemKey && isValidComKey(itemKey as ComKey<S, L1, L2, L3, L4, L5>)) {
-      (async () => {
-        try {
-          logger.trace('useEffect[itemKey]', { itemKey: abbrevIK(itemKey) });
-          setIsLoading(true);
-          const retrievedItem = await retrieveItem(itemKey);
-          setItemState(retrievedItem as V | null);
-          setIsLoading(false);
-          setIsUpdating(false);
-          setIsRemoving(false);
-        } catch (error) {
-          logger.error(`${name}: Error retrieving item`, error);
-          setItemState(null);
-          setIsLoading(false);
-          setIsUpdating(false);
-          setIsRemoving(false);
-          throwAsyncError(error as Error);
-        }
-      })();
-    } else {
-      setItemState(null);
-      setIsLoading(false);
-      setIsUpdating(false);
-      setIsRemoving(false);
-    }
-  }, [itemKey, providedItem, retrieveItem, name]);
+    setIsUpdating(false);
+    setIsRemoving(false);
+  }, [selection]);
 
   const remove = useCallback(async () => {
     if (itemKey && isValidComKey(itemKey as ComKey<S, L1, L2, L3, L4, L5>)) {

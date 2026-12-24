@@ -20,7 +20,9 @@ export const CItemsQuery = <
   L2 extends string = never,
   L3 extends string = never,
   L4 extends string = never,
-  L5 extends string = never
+  L5 extends string = never,
+  Parent extends Pick<AItem.ContextType<Item<L1, L2, L3, L4, L5>, L1, L2, L3, L4, L5>, 'item' | 'locations'> =
+    AItem.ContextType<Item<L1, L2, L3, L4, L5>, L1, L2, L3, L4, L5>
 >(
     {
       name,
@@ -40,7 +42,7 @@ export const CItemsQuery = <
     context: CItems.Context<V, S, L1, L2, L3, L4, L5>;
     contextName: string;
     query?: ItemQuery;
-    parent: AItem.Context<Item<L1, L2, L3, L4, L5, never>, L1, L2, L3, L4, L5>;
+    parent: React.Context<Parent | undefined>;
     parentContextName: string;
     renderEach?: (item: V) => React.ReactNode;
     allOptions?: AllOptions;
@@ -57,126 +59,99 @@ export const CItemsQuery = <
     cache,
   } = useMemo(() => adapterContext, [adapterContext]);
 
-  const parentContext = AItem.useAItem<Item<L1, L2, L3, L4, L5>, L1, L2, L3, L4, L5>(parent, parentContextName);
+  const parentContext = AItem.useAItem<Item<L1, L2, L3, L4, L5>, L1, L2, L3, L4, L5, never, Parent>(parent, parentContextName);
 
   const {
     locations: parentLocations,
   } = useMemo(() => parentContext, [parentContext]);
 
-  const queryString = useMemo(() => createStableHash(query), [query]);
-  const allOptionsString = useMemo(() => createStableHash(allOptions), [allOptions]);
-  const [items, setItems] = useState<V[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [metadata, setMetadata] = useState<PaginationMetadata | undefined>(void 0);
+  const queryString = createStableHash(query);
+  const optionsString = createStableHash(allOptions);
+  const locationsString = createStableHash(parentLocations);
 
-  // Load items when query changes or when cache events occur
-  useEffect(() => {
-    (async () => {
-      if (!parentLocations) {
-        setItems([]);
-        setMetadata(void 0);
-        setIsLoading(false);
-        return;
+  // Equal inputs from a re-render share a scope. A -> B -> A gets a new scope,
+  // even if a request from the first visit to A is still pending.
+  const scope = useMemo(() => ({
+    query, allOptions, parentLocations, allItems, cache, name
+  }), [queryString, optionsString, locationsString, allItems, cache, name]);
+  const active = React.useRef<{ scope: typeof scope; generation: number } | null>(null);
+  const [snapshot, setSnapshot] = useState<{
+    scope: typeof scope;
+    items: V[];
+    metadata?: PaginationMetadata;
+    isLoading: boolean;
+    error?: Error;
+  }>();
+  // Effects run after render. Never expose a previous owner's snapshot in the meantime.
+  const current = snapshot?.scope === scope ? snapshot : void 0;
+
+  const read = useCallback(async (reason: 'initial' | 'refresh' | 'all') => {
+    const owner = active.current;
+    if (!owner || owner.scope !== scope || !scope.parentLocations) return null;
+    const generation = ++owner.generation;
+    const isCurrent = () => active.current === owner && owner.generation === generation;
+    setSnapshot(previous => ({
+      scope,
+      items: previous?.scope === scope ? previous.items : [],
+      metadata: previous?.scope === scope ? previous.metadata : void 0,
+      isLoading: true
+    }));
+    try {
+      const result = await scope.allItems(scope.query, scope.parentLocations, scope.allOptions);
+      if (isCurrent()) {
+        setSnapshot({ scope, items: result?.items ?? [], metadata: result?.metadata, isLoading: false });
       }
-
-      try {
-        logger.trace('useEffect[queryString] %s', createStableHash(query));
-        setIsLoading(true);
-        const result = await allItems(query, parentLocations, allOptions);
-        setItems(result?.items || []);
-        setMetadata(result?.metadata);
-        setIsLoading(false);
-      } catch (error) {
-        logger.error(`${name}: Error loading items:`, error);
-        setItems([]);
-        setMetadata(void 0);
-        setIsLoading(false);
+      return result?.items ?? null;
+    } catch (cause) {
+      if (isCurrent()) {
+        const error = cause instanceof Error ? cause : new Error('Failed to load items', { cause });
+        const message = reason === 'all' ? 'Error getting all items' : 'Error loading items:';
+        logger.error(`${scope.name}: ${message}`, error);
+        setSnapshot(previous => ({
+          scope,
+          items: previous?.scope === scope ? previous.items : [],
+          metadata: previous?.scope === scope ? previous.metadata : void 0,
+          isLoading: false,
+          error
+        }));
       }
-    })();
-  }, [queryString, allOptionsString, allItems, parentLocations, name]);
-
-  // Store cache reference to detect changes
-  const cacheRef = React.useRef(cache);
-  const parentLocationsRef = React.useRef(parentLocations);
-  const allItemsRef = React.useRef(allItems);
-  const queryRef = React.useRef(query);  // CRITICAL FIX: Track current query
-  const allOptionsRef = React.useRef(allOptions);
-
-  // Listen for cache invalidation events to refetch data
-  useEffect(() => {
-    // Update refs
-    cacheRef.current = cache;
-    parentLocationsRef.current = parentLocations;
-    allItemsRef.current = allItems;
-    queryRef.current = query;  // CRITICAL FIX: Update query ref
-    allOptionsRef.current = allOptions;
-
-    if (!cache || !parentLocations) {
-      return;
+      if (reason === 'all') throw cause;
+      return null;
     }
+  }, [scope]);
 
-    const handleCacheInvalidation = async () => {
-      try {
-        logger.trace('Cache invalidation event received, refetching items');
-        setIsLoading(true);
+  const retry = useCallback(async () => { await read('refresh'); }, [read]);
 
-        // CRITICAL FIX: Use current query from ref, not stale closure query
-        const currentQuery = queryRef.current;
-        const currentParentLocations = parentLocationsRef.current;
-        const currentAllItems = allItemsRef.current;
-        const currentAllOptions = allOptionsRef.current;
-
-        if (currentParentLocations && currentAllItems) {
-          const result = await currentAllItems(currentQuery, currentParentLocations, currentAllOptions);
-          setItems(result?.items || []);
-          setMetadata(result?.metadata);
-        } else {
-          logger.error(`${name}: Missing current refs during cache invalidation`);
-          setItems([]);
-          setMetadata(void 0);
-        }
-        setIsLoading(false);
-      } catch (error) {
-        logger.error(`${name}: Error refetching items after cache invalidation:`, error);
-        // Keep existing items on error
-        setIsLoading(false);
-      }
-    };
-
-    // Subscribe to cache events
-    const subscription = cache.subscribe(handleCacheInvalidation, {
+  useEffect(() => {
+    if (!scope.parentLocations) return;
+    active.current = { scope, generation: 0 };
+    logger.trace('useEffect[queryString] %s', queryString);
+    void read('initial');
+    const subscription = scope.cache?.subscribe(retry, {
       eventTypes: ['query_invalidated'],
-      debounceMs: 0  // No debounce - execute immediately
+      debounceMs: 0
     });
-
     return () => {
-      if (subscription && typeof subscription.unsubscribe === 'function') {
-        subscription.unsubscribe();
-      }
+      active.current = null;
+      subscription?.unsubscribe?.();
     };
-  }, [cache, allItems, query, allOptions, parentLocations, name]);
+  }, [scope, queryString, read, retry]);
 
   const all = useCallback(async () => {
-    if (parentLocations) {
-      logger.debug(`${name}: all`, { query: abbrevQuery(query), parentLocations: abbrevLKA(parentLocations as any) });
-      try {
-        const result = await allItems(query, parentLocations, allOptions);
-        setMetadata(result?.metadata);
-        return result?.items || null;
-      } catch (error) {
-        logger.error(`${name}: Error getting all items`, error);
-        throw error;
-      }
-    } else {
-      logger.default(`${name}: No parent locations present to query for all containeditems`,
-        { query: abbrevQuery(query) });
-      throw new Error(`No parent locations present to query for all containeditems in ${name}`);
+    if (scope.parentLocations) {
+      logger.debug(`${scope.name}: all`, {
+        query: abbrevQuery(scope.query), parentLocations: abbrevLKA<L1, L2, L3, L4, L5>(scope.parentLocations)
+      });
+      return read('all');
     }
-  }, [allItems, parentLocations, query, allOptions, name]);
+    logger.default(`${scope.name}: No parent locations present to query for all containeditems`,
+      { query: abbrevQuery(scope.query) });
+    throw new Error(`No parent locations present to query for all containeditems in ${scope.name}`);
+  }, [scope, read]);
 
   const one = useCallback(async () => {
     if (parentLocations) {
-      logger.trace('one', { query: abbrevQuery(query), parentLocations: abbrevLKA(parentLocations as any) });
+      logger.trace('one', { query: abbrevQuery(query), parentLocations: abbrevLKA<L1, L2, L3, L4, L5>(parentLocations) });
       try {
         const result = await oneItem(query, parentLocations) as V | null;
         return result;
@@ -191,16 +166,18 @@ export const CItemsQuery = <
     }
   }, [oneItem, parentLocations, query, name]);
 
-  return CItemsProvider<V, S, L1, L2, L3, L4, L5>({
+  return CItemsProvider<V, S, L1, L2, L3, L4, L5, Parent>({
     name,
     adapter,
     children,
     context,
     contextName,
     renderEach,
-    items: items || null,
-    isLoadingParam: isLoading,
-    metadata,
+    items: current?.items ?? [],
+    isLoadingParam: current?.isLoading ?? Boolean(parentLocations),
+    metadata: current?.metadata,
+    error: current?.error,
+    retry,
     parent,
     parentContextName,
     overrides: {
