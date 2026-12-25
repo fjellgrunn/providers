@@ -1,0 +1,61 @@
+{
+  "format": "fjell.agent/1",
+  "id": "providers",
+  "title": "React providers",
+  "role": "providers",
+  "language": "typescript",
+  "distribution": {
+    "name": "@fjell/providers",
+    "channel": "npm",
+    "version": "5.1.1",
+    "entry": "AGENTS.md"
+  },
+  "decision": {
+    "when": "A React subtree needs an owner for in-flight and cached state. A view can become stale while a request is still running.",
+    "skip": "A synchronous component receiving its data as props has no need for another provider.",
+    "boundary": "Context and escaping protect different things. The service still authorizes reads and strips private fields before transmission."
+  },
+  "integration": {
+    "surface": [
+      "AItem"
+    ],
+    "approach": "Inspect the matching React context and hook before changing state ownership. Use a fresh provider value for each server render. Test AItem.useAItem with its intended provider, then check the real contained view under a changed parent.",
+    "discovery": "Look in the exact installed package directory selected by the consumer's lockfile. Multiple copies can coexist."
+  },
+  "exercise": {
+    "task": "Mount a fixture for A, request its entry and switch to B before A resolves. Make the loader complete in reverse order.",
+    "accept": "B's state is visible after the switch and A's late response never replaces it.",
+    "reject": "Render twice with separate server request contexts. Neither an old value nor an old failure may appear in the next response.",
+    "report": "Return the render sequence, disposal observation and a deterministic test using controlled promises."
+  },
+  "evidence": {
+    "repository": "https://github.com/fjellgrunn/providers",
+    "revision": "4364524e49dcb3ac184cce6eec482bdc995c62c1",
+    "referenceVersion": "5.1.0",
+    "path": "tests/contained/CItemContext.test.tsx",
+    "sha256": "442f54737980c6ff81e285ebed21f324cf3e3204dc02e3a37c3bc6006d3ffe17",
+    "url": "https://github.com/fjellgrunn/providers/blob/4364524e49dcb3ac184cce6eec482bdc995c62c1/tests/contained/CItemContext.test.tsx",
+    "requirements": "Use Node.js 24 and the source lockfile. Run npm test separately for broader coverage. Some full test scripts also run formatting or generate output.",
+    "sourceCommands": [
+      "npm ci",
+      "npx --no-install vitest run tests/contained/CItemContext.test.tsx"
+    ]
+  },
+  "related": [
+    "cache",
+    "client-api",
+    "vue"
+  ],
+  "reading": {
+    "integration": "agent/use.md",
+    "test": "agent/verify.md",
+    "workflow": "agent/SKILL.md",
+    "api": "agent/api.md"
+  },
+  "permissions": {
+    "instructions": "advisory",
+    "externalWrites": false,
+    "productionData": false,
+    "exampleData": "synthetic"
+  }
+}
