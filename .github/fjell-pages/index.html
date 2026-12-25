@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c3636">
+<meta name="description" content="Exposes data and operations to a React component tree through providers and hooks.">
+<meta property="og:title" content="Fjell React Providers">
+<meta property="og:image" content="https://fjellgrunn.github.io/providers/providers.webp">
+<meta property="og:image:alt" content="One pine trunk supports a canopy of branches">
+<title>React Providers · Fjell</title>
+<link rel="canonical" href="https://getfjell.com/providers.html">
+<link rel="icon" href="fjell.svg">
+<link rel="preload" href="fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="library.css?v=a85c5caa07929cf1">
+<link rel="stylesheet" href="diagrams.css?v=95707baedd74f41c">
+<script src="diagrams.js?v=4cfbca39f902c904" defer></script>
+<script src="editions.js?v=ff63c9750a55a56b" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Guide"><a class="brand" href="https://getfjell.com/"><img alt="" width="45" height="45" src="fjell.svg">Fjell</a><a href="https://getfjell.com/providers.html">Full guide</a><a class="mid" href="https://getfjell.com/components.html">Libraries</a><a href="https://github.com/fjellgrunn/providers">GitHub <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
+<path d="M3 13 13 3 M4 3h9v9"/></svg></a></nav>
+<main id="main">
+<header><div><div class="ey">Application / @fjell/providers · 5.1.0</div>
+<h1>React Providers</h1><p>Exposes data and operations to a React component tree through providers and hooks.</p>
+<div class="links"><a class="primary" href="#setup">Get started ↓</a><a href="#diagram">How it works ↓</a></div>
+</div>
+<figure class="cover"><img class="print" src="providers.webp" width="758" height="502" alt="One pine trunk supports a canopy of branches" fetchpriority="high"><figcaption><b>FIG. 15</b> React state</figcaption></figure>
+</header>
+<section class="operation-chart" id="diagram" data-flow="providers" aria-labelledby="flow-title-providers">
+<div class="flow-head"><span>Compare outcomes</span><a href="https://getfjell.com/diagrams.html#flow-providers">All diagrams →</a></div>
+<h2 id="flow-title-providers">Which state can this React tree render?</h2>
+<div class="case-switch" role="group" aria-label="Compare outcomes for react state" hidden><button type="button" data-show="same-account" aria-controls="providers-same-account">Same account</button><button type="button" data-show="account-switch" aria-controls="providers-account-switch">Account switch</button></div>
+<div class="scenes" aria-live="polite" aria-atomic="true"><figure class="case" data-scenario="same-account" id="providers-same-account">
+
+<div class="drawing fork"><div class="station pos-1 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a9 4 0 1 0 18 0A9 4 0 0 0 3 6ZM3 6v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0"/></svg><span><strong>Reader</strong><small>acct-7</small></span></div><div class="station pos-2 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h6v6H9zM2 16h6v6H2zM16 16h6v6h-6zM5 16v-4h14v4M12 8v4"/></svg><span><strong>Provider</strong><small>current session</small></span></div><div class="station pos-3 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h20v16H2zM2 9h20M6 6.5h.1M9 6.5h.1"/></svg><span><strong>Summary</strong><small>acct-7</small></span></div><div class="station pos-4 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h20v16H2zM2 9h20M6 6.5h.1M9 6.5h.1"/></svg><span><strong>Detail</strong><small>acct-7 / Nov / 0</small></span></div><div aria-hidden="true" class="wire wire-1"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none"><path vector-effect="non-scaling-stroke" d="M0 50H100"/></svg><i class="tip mid"></i></div><div aria-hidden="true" class="wire wire-2"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none"><path vector-effect="non-scaling-stroke" d="M0 50C55 50 45 24 100 24M0 50C55 50 45 76 100 76"/></svg><i class="tip high"></i><i class="tip low"></i></div></div>
+<figcaption><b>Same account</b> Both child views read from the provider for account 7. The application scopes that tree and its cache to the active session.</figcaption>
+</figure><figure class="case" data-scenario="account-switch" id="providers-account-switch">
+
+<div class="drawing join"><div class="station pos-1 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0ZM12 6v6l4 2"/></svg><span><strong>Late reply</strong><small>acct-7</small></span></div><div class="station pos-2 plain"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h6v6H9zM2 16h6v6H2zM16 16h6v6h-6zM5 16v-4h14v4M12 8v4"/></svg><span><strong>Active tree</strong><small>acct-8</small></span></div><div class="station pos-3 warn"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 1.5 21h21zM12 9v5m0 3v.2"/></svg><span><strong>Scope</strong><small>differs</small></span></div><div class="station pos-4 warn"><svg class="glyph" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8zM9 9l6 6M9 15l6-6"/></svg><span><strong>Ignore</strong><small>keep acct-8</small></span></div><div aria-hidden="true" class="wire wire-1"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none"><path vector-effect="non-scaling-stroke" d="M0 24C49 24 51 50 100 50M0 76C49 76 51 50 100 50"/></svg><i class="tip mid"></i></div><div aria-hidden="true" class="wire wire-2"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none"><path vector-effect="non-scaling-stroke" d="M0 50H100"/></svg><i class="tip mid"></i></div></div>
+<figcaption><b>Account switch</b> After a switch, retire the old request. The application must keep a late account 7 response from populating the account 8 view.</figcaption>
+</figure></div>
+</section>
+<section class="spread">
+<div><div class="ey">In an application</div><h2>Render the current view in React</h2><p>A statement page can read cached entries while a user switches accounts. Scope the provider tree to the active session. Retire outstanding responses for the previous account so they cannot reappear in the new view.</p></div>
+<div><div class="ey">For people and agents</div><h2>Test the result</h2><p>Switch accounts during an in-flight read. Confirm that the old response cannot populate the new page. Exercise loading, permission loss, empty data and request failure separately.</p>
+<div class="links"><a href="https://getfjell.com/agents.html">Playbooks →</a><a href="https://getfjell.com/studio/index.html">Open Studio →</a></div></div>
+</section>
+<section id="setup" class="setup band">
+<div class="ey">Set up a project</div><h2>Choose your language</h2>
+<p>The Node.js command pins a published release. The Python and Rust links point to specific source revisions. Review the <a href="https://getfjell.com/languages.html#row-providers">differences between editions</a>.</p>
+<div class="case-switch" role="group" aria-label="Choose an edition" hidden><button type="button" value="typescript" aria-controls="edition-typescript">TypeScript</button><button type="button" value="rust" aria-controls="edition-rust">Rust</button><button type="button" value="python" aria-controls="edition-python">Python</button></div>
+<div aria-live="polite"><div class="code-panel" data-variant="typescript" id="edition-typescript"><strong class="static-label">TypeScript</strong><pre><code data-npm="providers"><!--email_off-->npm install --save-exact @fjell/providers@5.1.0<!--/email_off--></code></pre>
+<p>Check your runtime and peer requirements in the <a href="https://github.com/fjellgrunn/providers#readme">TypeScript package guide <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
+<path d="M3 13 13 3 M4 3h9v9"/></svg></a> and <a href="https://getfjell.com/v5-preview.html">Fjell 5 migration guide</a>.</p></div><div class="code-panel" data-variant="rust" id="edition-rust"><strong class="static-label">Rust</strong><p><strong>No Rust edition of @fjell/providers.</strong> React providers run in TypeScript. Use the <a href="https://getfjell.com/rust-react.html">React application</a> to see how the client reads from a separate service.</p>
+<p>To test the separate Rust client-api component locally, run</p>
+<pre><code data-related="client-api">git clone https://github.com/fjellgrunn/rust-client-api.git
+cd rust-client-api
+git checkout --detach e580172809e3701b54402ae8a73379f7b63ae33b
+cargo test --locked</code></pre></div><div class="code-panel" data-variant="python" id="edition-python"><strong class="static-label">Python</strong><p><strong>No Python edition of @fjell/providers.</strong> React providers run in TypeScript. Use the <a href="https://getfjell.com/rust-react.html">React application</a> to see how the client reads from a separate service.</p>
+<p>To test the separate Python client-api component locally, run</p>
+<pre><code data-related="client-api">git clone https://github.com/fjellgrunn/python-client-api.git
+cd python-client-api
+git checkout --detach 62aed8f16879e490c31690ef43a61b5baca04846
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e '.[dev]'
+python -m pytest</code></pre></div></div></section>
+<section class="band"><div class="ey">Library map</div>
+<h2>What connects to React Providers?</h2>
+<a href="https://getfjell.com/architecture.html#part-providers">See all the connections →</a>
+<div class="near"><a href="https://getfjell.com/cache.html"><img class="print" src="cache.webp" width="758" height="502" alt="" loading="lazy" decoding="async"><strong>Cache →</strong><span>Caches Item operations close to the caller and manages freshness and invalidation.</span></a><a href="https://getfjell.com/client-api.html"><img class="print" src="client-api.webp" width="758" height="502" alt="" loading="lazy" decoding="async"><strong>Client API →</strong><span>Adapts primary and contained operations to a configured HTTP API.</span></a><a href="https://getfjell.com/types.html"><img class="print" src="types.webp" width="758" height="502" alt="" loading="lazy" decoding="async"><strong>Types →</strong><span>Describes Items, keys, locations, events, references and operations at compile time.</span></a></div>
+</section>
+</main>
+<footer><a class="brand" href="https://getfjell.com/"><img alt="" width="45" height="45" src="fjell.svg">Fjell</a><a href="https://getfjell.com/v5-preview.html">Fjell 5 migration</a><a href="https://getfjell.com/diagrams.html">All diagrams</a><a href="https://getfjell.com/verification.html">Tested revisions</a></footer>
+</body></html>

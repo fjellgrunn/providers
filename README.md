@@ -1,4 +1,10 @@
+[![Fjell React Providers · TypeScript. Items and view state in React.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/providers.jpg)](https://getfjell.com/providers.html?language=typescript)
+
+[Field guide](https://getfjell.com/providers.html?language=typescript) · [Diagram](https://getfjell.com/diagrams.html?language=typescript#flow-providers) · [Connections](https://getfjell.com/architecture.html?language=typescript#part-providers) · [For agents](https://getfjell.com/agents.html)
+
 # @fjell/providers
+
+> Use React to display shared state. Switch accounts while a read is pending and verify that the previous account’s result stays out of the new view.
 
 React providers for Fjell operations.
 
