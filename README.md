@@ -6,6 +6,18 @@
 
 > Use React to display shared state. Switch accounts while a read is pending and verify that the previous account’s result stays out of the new view.
 
+## What does a roster card show after the selection clears?
+
+**[@fjell/providers@5.1.0](https://github.com/fjellgrunn/providers/tree/4364524e49dcb3ac184cce6eec482bdc995c62c1) · Node.js 22 + 24**
+
+The React view escaped the name and cleared it for the next request.
+
+[Run the example](guide/usage.md) · [View source](https://github.com/fjellgrunn/example-node/blob/a67a9797ed28874a4d0cb6c7c2512ea2673ae076/examples/providers.tsx) · [Agent playbook](guide/playbooks.md) · [When to use it](guide/index.md)
+
+This checks server-rendered output. Browser events, cache subscriptions and permission changes require a mounted test.
+
+> The project notes below span earlier releases. Use the pinned example for a clean install.
+
 React providers for Fjell operations.
 
 ## v3.0.0 Breaking Changes

@@ -1,32 +1,26 @@
-# Integration Guide
+# Connecting @fjell/providers
 
-Guide for integrating `@fjell/providers` into larger Fjell-based systems.
+Use the verified tag for reproduction. Recheck the version in `package.json` before applying this to a newer checkout.
 
-## Where It Fits
+## Where it fits
 
-Provider and adapter layer for connecting Fjell APIs to application state flows.
+Bind Fjell client and cache operations to a React subtree so components can share scoped state. Use this only in a React client. Tear down the old context on sign-out and recheck authorization on the server.
 
-## Recommended Integration Pattern
+The [example](usage.md) makes one point observable. The Fjell Item hook reads a small React context. Server rendering escapes the player name, renders an empty selection and rejects a missing provider. This checks server-rendered output. Browser events, cache subscriptions and permission changes require a mounted test.
 
-- Use providers as the translation layer between UI components and @fjell/client-api
-- Standardize error transformation in one provider utility module
-- Co-locate query keys/cache invalidation rules with provider definitions
+## Two connections to consider
 
-## System Composition Checklist
+| Neighbor | How the application uses it |
+| --- | --- |
+| [@fjell/cache](https://getfjell.com/cache.html?language=typescript) | Derive a fresh cache scope on a club switch and unsubscribe the old view. |
+| [@fjell/client-api](https://getfjell.com/client-api.html?language=typescript) | Check that a late response is still intended for the mounted selection before rendering it. |
 
-- Define package boundaries: schema/types, transport, operations, adapters, and UI.
-- Keep contracts stable by sharing @fjell/types interfaces where applicable.
-- Centralize retries/timeouts/logging around infrastructure-facing operations.
-- Validate inputs at API boundaries before invoking persistence or provider layers.
-- Add contract and integration tests for every generated workflow.
+These are design choices. The actual direct Fjell relationships in the [release manifest](https://github.com/fjellgrunn/providers/blob/4364524e49dcb3ac184cce6eec482bdc995c62c1/package.json) are listed below.
 
-## Cross-Library Pairings
+[@fjell/cache](https://getfjell.com/cache.html?language=typescript), [@fjell/client-api](https://getfjell.com/client-api.html?language=typescript), [@fjell/core](https://getfjell.com/core.html?language=typescript), [@fjell/logging](https://getfjell.com/logging.html?language=typescript), [@fjell/types](https://getfjell.com/types.html?language=typescript).
 
-- Pair with @fjell/types for shared contracts.
-- Pair with @fjell/validation for input and schema checks.
-- Pair with @fjell/logging for observability in integration flows.
-- Pair with storage/router/provider packages based on your runtime architecture.
+## Try the boundary in your application
 
-## Integration Example Shape
+Delay a response, switch clubs and assert that the earlier selection cannot repopulate the new screen.
 
-Use this package behind an application service layer that exposes stable domain methods. Generated code should call those service methods, not raw infrastructure primitives, unless your architecture intentionally keeps infrastructure at the edge.
+Check an outcome and its side effects separately. Keep the authorization decision with the application. [Read the related chapters](https://getfjell.com/books.html#route-frontend) or [run the focused checks](playbooks.md).

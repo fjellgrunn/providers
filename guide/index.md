@@ -1,30 +1,24 @@
-# @fjell/providers - Agentic Guide
+# @fjell/providers in a team roster
 
-## Purpose
+[@fjell/providers@5.1.0](https://www.npmjs.com/package/@fjell/providers/v/5.1.0) · [source v5.1.0](https://github.com/fjellgrunn/providers/tree/4364524e49dcb3ac184cce6eec482bdc995c62c1) · [field guide](https://getfjell.com/providers.html?language=typescript)
 
-Provider and adapter layer for connecting Fjell APIs to application state flows.
+Use the verified tag for reproduction. Recheck the version in `package.json` before applying this to a newer checkout.
 
-This guide is optimized for AI-assisted code generation and integration workflows.
+## What does a roster card show after the selection clears?
 
-## Documentation
+The Fjell Item hook reads a small React context. Server rendering escapes the player name, renders an empty selection and rejects a missing provider.
 
-- **[Usage Guide](./usage.md)** - API-oriented usage patterns and model-safe examples
-- **[Integration Guide](./integration.md)** - Architecture placement, composition rules, and implementation guidance
+| Decision | Criterion |
+| --- | --- |
+| Choose this library | Bind Fjell client and cache operations to a React subtree so components can share scoped state. |
+| Keep it simpler | Use ordinary React state if one component owns a local field and there is no shared Item or cache lifecycle. |
+| Responsibility of the caller | Use this only in a React client. Tear down the old context on sign-out and recheck authorization on the server. |
 
-## Key Capabilities
+## Choose a starting point
 
-- Exports adapter/provider utilities for primary and contained item patterns
-- Includes query/facet/find hooks and helper utilities
-- Normalizes client API error handling with shared Fjell error types
+- [Run one program](usage.md) from a clean consumer. Expected result — The React view escaped the name and cleared it for the next request.
+- [Trace the interfaces](integration.md) to see what belongs in the surrounding application.
+- [Check the source and plan a failure case](playbooks.md) against the verified release.
+- [Read the field books](https://getfjell.com/books.html#route-frontend) · Can a Python operator and a browser share a result?
 
-## Installation
-
-```bash
-npm install @fjell/providers
-```
-
-## Public API Highlights
-
-- Namespaces for `AItem`, `PItem`, `PItems`, `CItem`, and `CItems` flows
-- Provider/query/facet exports for both primary and contained models
-- `useAsyncError`, utility helpers, and shared provider types
+[Decision data](https://getfjell.com/agents/providers.json) · [All sixteen exercises](https://github.com/fjellgrunn/example-node/blob/a67a9797ed28874a4d0cb6c7c2512ea2673ae076/recipes.json)
