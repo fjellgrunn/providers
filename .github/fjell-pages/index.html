@@ -3,36 +3,98 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0c3636">
-<meta name="description" content="Exposes data and operations to a React component tree through providers and hooks.">
-<meta property="og:title" content="Fjell React Providers">
+<meta name="theme-color" content="#103937">
+<meta name="description" content="Provides React components and hooks for a single Item or a collection. Use a context scoped to the current client and selection. Clear it when the user or account changes.">
+<meta property="og:title" content="@fjell/providers · Read Items from React context">
 <meta property="og:image" content="https://fjellgrunn.github.io/providers/providers.webp">
 <meta property="og:image:alt" content="One pine trunk supports a canopy of branches">
-<title>React Providers · Fjell</title>
+<title>@fjell/providers · Read Items from React context · Fjell</title>
 <link rel="canonical" href="https://getfjell.com/providers.html">
 <link rel="icon" href="fjell.svg">
-<link rel="preload" href="fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="library.css?v=a85c5caa07929cf1">
+<link rel="stylesheet" href="library.css?v=9fe5e80d341156c5">
 <link rel="stylesheet" href="diagrams.css?v=95707baedd74f41c">
 <script src="links.js?v=37220277795cd688" defer></script>
 <script src="diagrams.js?v=73246821e0d92d3d" defer></script>
-<script src="editions.js?v=4dd3285d86f2de45" defer></script>
+<script src="editions.js?v=29bcd4b8e77cf7ee" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<nav aria-label="Guide"><a class="brand" href="https://getfjell.com/"><img alt="" width="45" height="45" src="fjell.svg">Fjell</a><a href="https://getfjell.com/providers.html">Full guide</a><a class="mid" href="https://getfjell.com/components.html">Libraries</a><a href="https://github.com/fjellgrunn/providers">GitHub <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a></nav>
+<nav aria-label="Documentation">
+<a class="brand" href="https://getfjell.com/"><img alt="" width="36" height="36" src="fjell.svg">Fjell</a>
+<a class="optional" href="https://getfjell.com/getting-started.html">Get started</a>
+<a class="optional" href="https://getfjell.com/components.html">Libraries</a>
+<a href="https://getfjell.com/providers.html">Full guide</a>
+<a href="https://github.com/fjellgrunn/providers">GitHub</a>
+</nav>
 <main id="main">
-<header><div><div class="ey">Application / @fjell/providers · 5.1.0</div>
-<h1>React Providers</h1><p>Exposes data and operations to a React component tree through providers and hooks.</p>
-<div class="links"><a class="primary" href="#setup">Get started ↓</a><a href="#diagram">How it works ↓</a></div>
-</div>
-<figure class="cover"><img class="print" src="providers.webp" width="758" height="502" alt="One pine trunk supports a canopy of branches" fetchpriority="high"><figcaption><b>FIG. 15</b> React state</figcaption></figure>
+<div class="intro">
+<header>
+<div class="ey">Application · 5.1.1</div>
+<h1>@fjell/providers</h1>
+<p class="lead">Provides React components and hooks for a single Item or a collection. Use a context scoped to the current client and selection. Clear it when the user or account changes.</p>
+<p>Create separate provider state for each session and active parent. Keep a request associated with the selection that initiated it. Render loading, missing, failed and ready states independently.</p>
+<div class="actions"><a class="primary" href="#exercise">Run the example</a><a href="#diagram">View the diagram</a></div>
 </header>
+<section class="setup" id="setup" aria-labelledby="install-title">
+<h2 id="install-title">Installation</h2>
+<div class="case-switch" role="group" aria-label="Choose a language" hidden><button type="button" value="typescript" aria-controls="edition-typescript">TypeScript</button><button type="button" value="python" aria-controls="edition-python">Python</button><button type="button" value="rust" aria-controls="edition-rust">Rust</button></div>
+<div class="edition" id="edition-typescript"><h3 class="static-label">TypeScript</h3>
+<div class="release"><strong>@fjell/providers</strong><span><a href="https://www.npmjs.com/package/@fjell/providers/v/5.1.1">npm · 5.1.1</a></span></div>
+<pre class="wrap" tabindex="0" aria-label="TypeScript setup"><code>npm install --save-exact @fjell/providers@5.1.1 react@19.3.1 react-dom@19.3.1</code></pre>
+<p>Use Node.js 22.14+ or 24 with npm.</p>
+<h3>Public API</h3><div class="api"><code>PItemsProvider</code><code>CItemsProvider</code><code>PItem</code><code>CItem</code></div>
+<p><a href="https://github.com/fjellgrunn/providers/tree/c4fe868860fc35a5ddfde55f903cc395c791250a">Versioned source</a> · <a href="https://getfjell.com/providers.html?language=typescript#reference-check">TypeScript tests</a></p>
+</div>
+<div class="edition" id="edition-python"><h3 class="static-label">Python</h3>
+<p>The React components are distributed for TypeScript. There is no Python package for this role. A Python server can expose the authorized data to the React application.</p>
+<p><a href="https://getfjell.com/express-router.html?language=python">Python HTTP endpoint</a> · <a href="https://getfjell.com/frontends.html">Frontend integration</a></p>
+</div>
+<div class="edition" id="edition-rust"><h3 class="static-label">Rust</h3>
+<p>The React components are distributed for TypeScript. There is no Rust package for this role. A Rust server can expose the authorized data to the React application.</p>
+<p><a href="https://getfjell.com/express-router.html?language=rust">Rust HTTP endpoint</a> · <a href="https://getfjell.com/frontends.html">Frontend integration</a></p>
+</div>
+</section>
+</div>
+<section class="example" id="exercise" aria-labelledby="exercise-title">
+<div>
+<div class="ey">Node.js example</div>
+<h2 id="exercise-title">Render a selected record and clear it</h2>
+<p>Read the current Item from a React context. A null selection clears the previous value. The example uses server rendering and makes no network requests.</p>
+<p>In an empty directory, <a href="providers.mjs" download>save providers.mjs</a>. Run these commands with Node.js 22.14+ or 24.</p>
+<h3>Install and run</h3>
+<pre class="wrap" tabindex="0" aria-label="Install and run"><code>npm install --save-exact @fjell/providers@5.1.1 react@19.3.1 react-dom@19.3.1
+node providers.mjs</code></pre>
+<h3>Expected output</h3>
+<pre class="wrap output" tabindex="0" aria-label="Expected output"><code>&lt;b&gt;1250&lt;/b&gt;
+&lt;b&gt;Empty&lt;/b&gt;</code></pre>
+</div>
+<div>
+<div class="source-head"><code>providers.mjs</code><a href="providers.mjs" download>Download source</a></div>
+<pre class="wrap" tabindex="0" aria-label="Example program"><code>import { createContext, createElement } from &quot;react&quot;;
+import { renderToStaticMarkup } from &quot;react-dom/server&quot;;
+import { AItem } from &quot;@fjell/providers&quot;;
+
+const Entry = createContext(undefined);
+function Amount() {
+  const { item } = AItem.useAItem(Entry, &quot;Entry&quot;);
+  return createElement(&quot;b&quot;, null, item?.cents ?? &quot;Empty&quot;);
+}
+function render(item) {
+  const props = { value: { item } };
+  return renderToStaticMarkup(createElement(Entry.Provider, props, createElement(Amount)));
+}
+const at = new Date(&quot;2026-01-01T00:00:00Z&quot;);
+const events = { created: { at }, updated: { at }, deleted: { at: null } };
+const key = { kt: &quot;entry&quot;, pk: 0, loc: [{ kt: &quot;account&quot;, lk: &quot;A&quot; }] };
+console.log(render({ key, events, cents: 1250 }));
+console.log(render(null));
+</code></pre>
+</div>
+</section>
 <section class="operation-chart" id="diagram" data-flow="providers" aria-labelledby="flow-title-providers">
 <div class="flow-head"><span>Compare outcomes</span><a href="https://getfjell.com/diagrams.html#flow-providers">All diagrams →</a></div>
-<h2 id="flow-title-providers">Which state can this React tree render?</h2>
+<h2 id="flow-title-providers">React state after a change of scope</h2>
 <div class="case-switch" role="group" aria-label="Compare outcomes for react state" hidden><button type="button" data-show="same-account" aria-controls="providers-same-account">Same account</button><button type="button" data-show="account-switch" aria-controls="providers-account-switch">Account switch</button></div>
 <div class="scenes" aria-live="polite" aria-atomic="true"><figure class="case" data-scenario="same-account" id="providers-same-account">
 
@@ -44,55 +106,17 @@
 <figcaption><b>Account switch</b> After a switch, retire the old request. The application must keep a late account 7 response from populating the account 8 view.</figcaption>
 </figure></div>
 </section>
-<section class="spread">
-<div><div class="ey">In an application</div><h2>Render the current view in React</h2><p>A statement page can read cached entries while a user switches accounts. Scope the provider tree to the active session. Retire outstanding responses for the previous account so they cannot reappear in the new view.</p></div>
-<div><div class="ey">For people and agents</div><h2>Test the result</h2><p>Switch accounts during an in-flight read. Confirm that the old response cannot populate the new page. Exercise loading, permission loss, empty data and request failure separately.</p>
-<div class="links"><a href="https://getfjell.com/agents.html">Playbooks →</a><a href="https://getfjell.com/studio/index.html">Open Studio →</a></div></div>
-</section>
-<section id="setup" class="setup band">
-<div class="ey">Set up a project</div><h2>Choose your language</h2>
-<p>The Node.js command pins a published release. The Python and Rust links point to specific source revisions. Review the <a href="https://getfjell.com/languages.html#row-providers">differences between editions</a>.</p>
-<div class="case-switch" role="group" aria-label="Choose an edition" hidden><button type="button" value="typescript" aria-controls="edition-typescript">TypeScript</button><button type="button" value="rust" aria-controls="edition-rust">Rust</button><button type="button" value="python" aria-controls="edition-python">Python</button></div>
-<div aria-live="polite"><div class="code-panel" data-variant="typescript" id="edition-typescript"><strong class="static-label">TypeScript</strong><pre><code data-npm="providers"><!--email_off-->npm install --save-exact @fjell/providers@5.1.0<!--/email_off--></code></pre>
-<p>Check your runtime and peer requirements in the <a href="https://github.com/fjellgrunn/providers#readme">TypeScript package guide <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a> and <a href="https://getfjell.com/v5-preview.html">Fjell 5 migration guide</a>.</p></div><div class="code-panel" data-variant="rust" id="edition-rust"><strong class="static-label">Rust</strong><p><strong>No Rust edition of @fjell/providers.</strong> React providers run in TypeScript. Use the <a href="https://getfjell.com/rust-react.html">React application</a> to see how the client reads from a separate service.</p>
-<p>To test the separate Rust client-api component locally, run</p>
-<pre><code data-related="client-api">git clone https://github.com/fjellgrunn/rust-client-api.git
-cd rust-client-api
-git checkout --detach e580172809e3701b54402ae8a73379f7b63ae33b
-cargo test --locked</code></pre></div><div class="code-panel" data-variant="python" id="edition-python"><strong class="static-label">Python</strong><p><strong>No Python edition of @fjell/providers.</strong> React providers run in TypeScript. Use the <a href="https://getfjell.com/rust-react.html">React application</a> to see how the client reads from a separate service.</p>
-<p>To test the separate Python client-api component locally, run</p>
-<pre><code data-related="client-api">git clone https://github.com/fjellgrunn/python-client-api.git
-cd python-client-api
-git checkout --detach 62aed8f16879e490c31690ef43a61b5baca04846
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -e '.[dev]'
-python -m pytest</code></pre></div></div></section>
-<section class="band spread" id="exercise">
-<div><div class="ey">Node.js Lab / @fjell/providers</div>
-<h2>What does a roster card show after the selection clears?</h2><p>The Fjell Item hook reads a small React context. Server rendering escapes the player name, renders an empty selection and rejects a missing provider.</p>
-<div class="links"><a href="https://github.com/fjellgrunn/example-node/blob/a67a9797ed28874a4d0cb6c7c2512ea2673ae076/examples/providers.tsx">View the program <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a><a href="https://github.com/fjellgrunn/example-node/releases/tag/v0.1.0">Get the lab <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a></div></div>
-<div><div class="ey">Observed on Node 22 + 24</div><p><strong>The React view escaped the name and cleared it for the next request.</strong></p>
-<p>This checks server-rendered output. Browser events, cache subscriptions and permission changes require a mounted test.</p></div></section>
-<section class="spread" id="decision">
-<div><div class="ey">Choosing a component</div><h2>When to use React Providers</h2>
-<p>Bind Fjell client and cache operations to a React subtree so components can share scoped state.</p>
-<p>Use this only in a React client. Tear down the old context on sign-out and recheck authorization on the server.</p>
-<div class="links"><a href="https://getfjell.com/navigator.html#choose">Compare options →</a><a href="https://getfjell.com/agents/providers.json">For agents (JSON)</a></div></div>
-<div><div class="ey">Field Library / Frontend</div>
-<h2>Can a Python operator and a browser share a result?</h2>
-<p>Delay a response, switch clubs and assert that the earlier selection cannot repopulate the new screen.</p>
-<div class="links"><a href="https://getfjell.com/books.html#route-frontend">Read the chapters →</a><a href="https://github.com/fjellgrunn/providers/tree/4364524e49dcb3ac184cce6eec482bdc995c62c1">TypeScript v5.1.0 source <svg class="external" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M3 13 13 3 M4 3h9v9"/></svg></a></div></div>
-</section>
-<section class="band"><div class="ey">Library map</div>
-<h2>What connects to React Providers?</h2>
-<a href="https://getfjell.com/architecture.html#part-providers">See all the connections →</a>
-<div class="near"><a href="https://getfjell.com/cache.html"><img class="print" src="cache.webp" width="758" height="502" alt="" loading="lazy" decoding="async"><strong>Cache →</strong><span>Caches Item operations close to the caller and manages freshness and invalidation.</span></a><a href="https://getfjell.com/client-api.html"><img class="print" src="client-api.webp" width="758" height="502" alt="" loading="lazy" decoding="async"><strong>Client API →</strong><span>Adapts primary and contained operations to a configured HTTP API.</span></a><a href="https://getfjell.com/types.html"><img class="print" src="types.webp" width="758" height="502" alt="" loading="lazy" decoding="async"><strong>Types →</strong><span>Describes Items, keys, locations, events, references and operations at compile time.</span></a></div>
+<section class="notes" id="decision">
+<div><h2>Read Items from React context</h2>
+<p>A rendered view may contain fewer fields than the stored Item. Use a permitted change operation to edit it. Reject late responses after a selection change.</p>
+<h3>What to verify</h3><p>Change accounts during an outstanding read. Complete the earlier request last. The UI must keep the current account’s data and provide a retry for a failed current request.</p>
+<p><a href="https://getfjell.com/providers.html#reference-check">Implementation checks</a> · <a href="https://getfjell.com/agents.html#guide-providers">API guide for agents</a></p>
+</div>
+<div><h2>Related libraries</h2><ul><li><a href="https://getfjell.com/cache.html">Scope and invalidate cached data</a></li><li><a href="https://getfjell.com/client-api.html">Client requests and response identity</a></li><li><a href="https://getfjell.com/types.html">Primary keys and composite keys</a></li></ul>
+<p><a href="https://getfjell.com/architecture.html#part-providers">Dependencies</a> · <a href="https://getfjell.com/navigator.html#choose">Compare adapters</a></p>
+</div>
 </section>
 </main>
-<footer><a class="brand" href="https://getfjell.com/"><img alt="" width="45" height="45" src="fjell.svg">Fjell</a><a href="https://getfjell.com/v5-preview.html">Fjell 5 migration</a><a href="https://getfjell.com/diagrams.html">All diagrams</a><a href="https://getfjell.com/verification.html">Tested revisions</a></footer>
-</body></html>
+<footer><a href="https://getfjell.com/items.html">Items and keys</a><a href="https://getfjell.com/storage.html">Storage adapters</a><a href="https://getfjell.com/v5-preview.html">Fjell 5 migration</a><a href="https://getfjell.com/example-node.html#case-providers">Node.js Lab</a><a href="https://getfjell.com/agents/providers.json">API metadata (JSON)</a></footer>
+</body>
+</html>
