@@ -2,7 +2,7 @@ import { createContext, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AItem } from "@fjell/providers";
 
-const Entry = createContext(undefined);
+const Entry = createContext(null);
 function Amount() {
   const { item } = AItem.useAItem(Entry, "Entry");
   return createElement("b", null, item?.cents ?? "Empty");
