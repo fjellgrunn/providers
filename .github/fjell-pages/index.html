@@ -75,7 +75,7 @@ node providers.mjs</code></pre>
 import { renderToStaticMarkup } from &quot;react-dom/server&quot;;
 import { AItem } from &quot;@fjell/providers&quot;;
 
-const Entry = createContext(undefined);
+const Entry = createContext(null);
 function Amount() {
   const { item } = AItem.useAItem(Entry, &quot;Entry&quot;);
   return createElement(&quot;b&quot;, null, item?.cents ?? &quot;Empty&quot;);
